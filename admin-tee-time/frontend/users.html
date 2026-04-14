@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management | Tee Time Golf</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <base href="/">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap');
+        * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+
+        /* Sidebar transitions */
+        .sidebar-item {
+            transition: all 0.2s ease;
+        }
+        .sidebar-item.active {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-weight: 500;
+        }
+        .sidebar-item:not(.active):hover {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* Table styling */
+        .user-table-row {
+            transition: background-color 0.15s;
+        }
+        .user-table-row:hover {
+            background-color: #fafcff;
+        }
+
+        /* Badges */
+        .badge-admin {
+            background-color: #ede9fe;
+            color: #5b21b6;
+        }
+        .badge-petugas {
+            background-color: #fed7aa;
+            color: #b45309;
+        }
+        .badge-user {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        /* Form elements */
+        .form-input {
+            @apply w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all;
+        }
+
+        .btn-primary {
+            @apply px-4 py-2 bg-slate-900 text-white text-sm font-medium rounded-lg hover:bg-slate-800 transition shadow-sm;
+        }
+        .btn-danger {
+            @apply px-4 py-2 bg-rose-50 text-rose-700 text-sm font-medium rounded-lg hover:bg-rose-100 transition;
+        }
+        .btn-secondary {
+            @apply px-4 py-2 bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition;
+        }
+
+        /* Loading spinner */
+        .loading-spinner {
+            border: 3px solid #e2e8f0;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Toast animation */
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .animate-slideIn { animation: slideIn 0.3s ease-out; }
+
+        /* Modal */
+        .modal-content {
+            cursor: default;
+        }
+
+        /* Hover effect for stat cards */
+        .stat-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] antialiased">
+
+    <!-- Loading Spinner -->
+    <div id="loading" class="fixed inset-0 bg-white/95 backdrop-blur-sm flex items-center justify-center z-50">
+        <div class="text-center">
+            <div class="loading-spinner mx-auto mb-4"></div>
+            <p class="text-slate-600 text-sm font-medium">Loading user data...</p>
+        </div>
+    </div>
+
+    <!-- ========== SIDEBAR (Minimalist White) ========== -->
+    <aside class="fixed inset-y-0 left-0 w-64 bg-white border-r border-slate-200 hidden md:block z-20 shadow-sm">
+        <!-- Logo area -->
+        <div class="flex items-center px-6 h-16 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-golf-ball text-white text-sm"></i>
+                </div>
+                <div>
+                    <h1 class="text-slate-800 font-semibold text-lg tracking-tight">Tee Time</h1>
+                    <p class="text-slate-400 text-[11px] leading-tight">Admin Panel</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="px-3 py-5">
+            <div class="space-y-1">
+                <a href="index.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-tachometer-alt w-5"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="users.html" class="sidebar-item active flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 text-sm font-medium">
+                    <i class="fas fa-users w-5"></i>
+                    <span>Users</span>
+                    <span id="userCountBadge" class="ml-auto text-[11px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-full"></span>
+                </a>
+                <a href="bookings.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-calendar-alt w-5"></i>
+                    <span>Booking</span>
+                </a>
+                <a href="fasilitas.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-flag w-5"></i>
+                    <span>Lapangan</span>
+                </a>
+                </a>
+                    <a href="logs.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-history w-5"></i>
+                    <span>Logs</span>
+                </a>
+                <a href="laporan.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-chart-bar w-5"></i>
+                    <span>Laporan</span>
+                </a>
+            </div>
+
+            <div class="my-6 border-t border-slate-100"></div>
+
+            <!-- Quick Stats -->
+            <div class="px-3">
+                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Statistik Users</p>
+                <div class="space-y-2.5">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">Total Users</span>
+                        <span id="sidebarTotalUsers" class="text-slate-700 font-medium">0</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">Admins</span>
+                        <span id="sidebarAdminCount" class="text-slate-700 font-medium">0</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">Active Today</span>
+                        <span class="text-slate-700 font-medium">—</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Footer Sidebar -->
+        <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-slate-100">
+            <p class="text-slate-400 text-[11px] text-center">Tee Time Golf v2.0</p>
+        </div>
+    </aside>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <div class="md:ml-64 min-h-screen flex flex-col">
+        <!-- Top Navigation -->
+        <header class="bg-white/80 backdrop-blur-sm sticky top-0 z-10 border-b border-slate-200">
+            <div class="flex items-center justify-between px-6 py-3.5">
+                <div>
+                    <h1 class="text-xl font-semibold text-slate-800 tracking-tight">Manajemen Users</h1>
+                    <p class="text-slate-500 text-xs mt-0.5">Kelola semua pengguna sistem</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button id="addUserBtn" class="btn-primary flex items-center gap-2">
+                        <i class="fas fa-user-plus text-xs"></i>
+                        <span>Tambah User</span>
+                    </button>
+                    <button id="logoutBtn" class="flex items-center gap-2 px-3.5 py-1.8 bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition shadow-sm">
+                        <i class="fas fa-sign-out-alt text-slate-500 text-xs"></i>
+                        <span>Keluar</span>
+                    </button>
+                    <button id="mobileMenuBtn" class="md:hidden p-2 text-slate-600 rounded-lg hover:bg-slate-100">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="px-6 pb-4">
+                <div class="relative max-w-md">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                        <i class="fas fa-search text-slate-400 text-sm"></i>
+                    </div>
+                    <input type="text" 
+                           id="searchInput"
+                           class="w-full pl-10 pr-16 py-2 border border-slate-200 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400"
+                           placeholder="Cari nama, email, atau role...">
+                    <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none">
+                        <span id="searchCount" class="text-slate-400 text-xs">0 users</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 p-6 lg:p-8">
+            <!-- Stats Cards - Minimal -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+                <div class="stat-card bg-white rounded-xl border border-slate-200 p-5">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-users text-slate-600 text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-slate-500 text-xs uppercase font-medium">Total Users</p>
+                            <p id="totalUsers" class="text-2xl font-bold text-slate-800">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card bg-white rounded-xl border border-slate-200 p-5">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-violet-50 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-crown text-violet-600 text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-slate-500 text-xs uppercase font-medium">Admin</p>
+                            <p id="adminCount" class="text-2xl font-bold text-slate-800">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card bg-white rounded-xl border border-slate-200 p-5">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-amber-50 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-user-shield text-amber-600 text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-slate-500 text-xs uppercase font-medium">Petugas</p>
+                            <p id="petugasCount" class="text-2xl font-bold text-slate-800">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card bg-white rounded-xl border border-slate-200 p-5">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-user text-emerald-600 text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-slate-500 text-xs uppercase font-medium">Regular</p>
+                            <p id="regularCount" class="text-2xl font-bold text-slate-800">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Table Card -->
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                <!-- Table Header -->
+                <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-semibold text-slate-800">Daftar Users</h2>
+                        <p class="text-xs text-slate-400" id="tableSummary">Memuat data...</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="refreshBtn" class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-lg transition">
+                            <i class="fas fa-redo-alt text-sm"></i>
+                        </button>
+                        <div class="relative">
+                            <select id="roleFilter" class="appearance-none bg-slate-50 border border-slate-200 rounded-lg pl-3 pr-8 py-1.5 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400">
+                                <option value="">Semua Role</option>
+                                <option value="admin">Admin</option>
+                                <option value="petugas">Petugas</option>
+                                <option value="user">User</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
+                                <i class="fas fa-chevron-down text-slate-400 text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div id="loadingState" class="p-12 text-center">
+                    <div class="loading-spinner mx-auto mb-4"></div>
+                    <p class="text-slate-600 text-sm">Memuat data users...</p>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="hidden p-12 text-center">
+                    <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-users text-slate-400 text-xl"></i>
+                    </div>
+                    <h3 class="text-slate-700 font-medium mb-1">Belum ada user</h3>
+                    <p class="text-slate-500 text-sm mb-5">Mulai dengan menambahkan user pertama.</p>
+                    <button id="addFirstUserBtn" class="btn-primary flex items-center gap-2 mx-auto">
+                        <i class="fas fa-user-plus text-xs"></i> Tambah User
+                    </button>
+                </div>
+
+                <!-- Users Table -->
+                <div id="usersTableContainer" class="hidden overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="text-left text-slate-500 text-xs border-b border-slate-100">
+                                <th class="px-6 py-3 font-medium">User</th>
+                                <th class="px-6 py-3 font-medium">Role</th>
+                                <th class="px-6 py-3 font-medium">Email</th>
+                                <th class="px-6 py-3 font-medium">Tanggal Bergabung</th>
+                                <th class="px-6 py-3 font-medium">Status</th>
+                                <th class="px-6 py-3 font-medium text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody" class="divide-y divide-slate-100">
+                            <!-- JS will populate -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Table Footer -->
+                <div id="tableFooter" class="hidden px-6 py-3 border-t border-slate-100 flex items-center justify-between text-sm">
+                    <div class="text-slate-500">
+                        Menampilkan <span id="showingCount">0</span> dari <span id="totalCount">0</span> users
+                    </div>
+                    <div class="flex gap-1">
+                        <button id="prevPage" class="p-1.5 text-slate-400 hover:text-slate-600 rounded disabled:opacity-50" disabled>
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <span class="text-slate-700 font-medium px-2" id="currentPage">1</span>
+                        <button id="nextPage" class="p-1.5 text-slate-400 hover:text-slate-600 rounded disabled:opacity-50" disabled>
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="border-t border-slate-200 bg-white py-3.5 px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center text-xs text-slate-400">
+                <p>© 2025 Tee Time Golf Management System • User Management</p>
+                <div class="flex items-center gap-3 mt-2 md:mt-0">
+                    <span>Last updated: <span id="lastUpdated">-</span></span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ========== MOBILE MENU ========== -->
+    <div id="mobileMenu" class="md:hidden fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="document.getElementById('mobileMenu').classList.add('hidden')"></div>
+        <div class="absolute left-0 top-0 bottom-0 w-72 bg-white shadow-xl flex flex-col">
+            <div class="p-5 border-b border-slate-100 flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-golf-ball text-white text-sm"></i>
+                    </div>
+                    <span class="font-semibold text-slate-800">Tee Time</span>
+                </div>
+                <button onclick="document.getElementById('mobileMenu').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <nav class="flex-1 p-4">
+                <div class="space-y-1">
+                    <a href="index.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 rounded-lg hover:bg-slate-50">
+                        <i class="fas fa-tachometer-alt w-5"></i> Dashboard
+                    </a>
+                    <a href="users.html" class="flex items-center gap-3 px-4 py-3 bg-slate-50 text-slate-800 rounded-lg font-medium">
+                        <i class="fas fa-users w-5"></i> Manajemen User
+                    </a>
+                    <a href="bookings.html" class="flex items-center gap-3 px-4 py-3 text-slate-500 rounded-lg">
+                        <i class="fas fa-calendar-alt w-5"></i> Booking
+                    </a>
+                    <a href="fasilitas.html" class="flex items-center gap-3 px-4 py-3 text-slate-500 rounded-lg">
+                        <i class="fas fa-flag w-5"></i> Lapangan
+                    </a>
+                </div>
+                <div class="mt-6 pt-5 border-t border-slate-100">
+                    <div id="mobileUserInfo" class="flex items-center gap-3 px-2 py-2">
+                        <div class="w-9 h-9 bg-slate-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user-circle text-slate-500"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm font-medium text-slate-700">Loading...</p>
+                            <p class="text-xs text-slate-400">Admin</p>
+                        </div>
+                    </div>
+                    <button id="mobileLogoutBtn" class="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50">
+                        <i class="fas fa-sign-out-alt text-slate-500"></i> Logout
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </div>
+
+    <!-- ========== MODALS (preserved structure, minimal styling) ========== -->
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="hidden fixed inset-0 z-50">
+        <div class="fixed inset-0 bg-black/40 backdrop-blur-sm" id="addUserModalOverlay"></div>
+        <div class="fixed inset-0 flex items-center justify-center p-4">
+            <div class="bg-white rounded-xl shadow-lg w-full max-w-md relative">
+                <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-user-plus text-slate-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-semibold text-slate-800">Tambah User Baru</h3>
+                            <p class="text-xs text-slate-400">Buat akun baru</p>
+                        </div>
+                    </div>
+                    <button type="button" class="text-slate-400 hover:text-slate-600" onclick="closeModal('addUserModal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="addUserForm" class="px-6 py-5 space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap</label>
+                        <input type="text" name="name" class="form-input" placeholder="Masukkan nama" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+                        <input type="email" name="email" class="form-input" placeholder="user@example.com" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                        <input type="password" name="password" class="form-input" placeholder="Min. 6 karakter" required minlength="6">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Role</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <label class="relative">
+                                <input type="radio" name="role" value="user" class="sr-only peer" checked>
+                                <div class="p-2.5 border border-slate-200 rounded-lg text-center cursor-pointer peer-checked:border-blue-500 peer-checked:bg-blue-50">
+                                    <i class="fas fa-user text-slate-600 text-sm mb-1"></i>
+                                    <p class="text-xs font-medium">User</p>
+                                </div>
+                            </label>
+                            <label class="relative">
+                                <input type="radio" name="role" value="petugas" class="sr-only peer">
+                                <div class="p-2.5 border border-slate-200 rounded-lg text-center cursor-pointer peer-checked:border-amber-500 peer-checked:bg-amber-50">
+                                    <i class="fas fa-user-shield text-slate-600 text-sm mb-1"></i>
+                                    <p class="text-xs font-medium">Petugas</p>
+                                </div>
+                            </label>
+                            <label class="relative">
+                                <input type="radio" name="role" value="admin" class="sr-only peer">
+                                <div class="p-2.5 border border-slate-200 rounded-lg text-center cursor-pointer peer-checked:border-purple-500 peer-checked:bg-purple-50">
+                                    <i class="fas fa-crown text-slate-600 text-sm mb-1"></i>
+                                    <p class="text-xs font-medium">Admin</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 mt-6">
+                        <button type="button" class="btn-secondary" onclick="closeModal('addUserModal')">Batal</button>
+                        <button type="submit" class="btn-primary flex items-center gap-1">
+                            <span id="addButtonText">Simpan User</span>
+                            <span id="addButtonLoading" class="hidden"><i class="fas fa-spinner fa-spin"></i></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div id="editUserModal" class="hidden fixed inset-0 z-50">
+        <div class="fixed inset-0 bg-black/40 backdrop-blur-sm" id="editUserModalOverlay"></div>
+        <div class="fixed inset-0 flex items-center justify-center p-4">
+            <div class="bg-white rounded-xl shadow-lg w-full max-w-md relative">
+                <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-user-edit text-slate-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-semibold text-slate-800">Edit User</h3>
+                            <p class="text-xs text-slate-400">Ubah informasi user</p>
+                        </div>
+                    </div>
+                    <button type="button" class="text-slate-400 hover:text-slate-600" onclick="closeModal('editUserModal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="editUserForm" class="px-6 py-5 space-y-4">
+                    <input type="hidden" id="editUserId" name="id">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap</label>
+                        <input type="text" id="editUserName" name="name" class="form-input" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+                        <input type="email" id="editUserEmail" name="email" class="form-input" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Role</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <label class="relative">
+                                <input type="radio" name="role" value="user" class="sr-only peer">
+                                <div class="p-2.5 border border-slate-200 rounded-lg text-center cursor-pointer peer-checked:border-blue-500 peer-checked:bg-blue-50">
+                                    <i class="fas fa-user text-slate-600 text-sm mb-1"></i>
+                                    <p class="text-xs font-medium">User</p>
+                                </div>
+                            </label>
+                            <label class="relative">
+                                <input type="radio" name="role" value="petugas" class="sr-only peer">
+                                <div class="p-2.5 border border-slate-200 rounded-lg text-center cursor-pointer peer-checked:border-amber-500 peer-checked:bg-amber-50">
+                                    <i class="fas fa-user-shield text-slate-600 text-sm mb-1"></i>
+                                    <p class="text-xs font-medium">Petugas</p>
+                                </div>
+                            </label>
+                            <label class="relative">
+                                <input type="radio" name="role" value="admin" class="sr-only peer">
+                                <div class="p-2.5 border border-slate-200 rounded-lg text-center cursor-pointer peer-checked:border-purple-500 peer-checked:bg-purple-50">
+                                    <i class="fas fa-crown text-slate-600 text-sm mb-1"></i>
+                                    <p class="text-xs font-medium">Admin</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-lg">
+                        <p class="text-slate-500 text-xs"><i class="fas fa-info-circle mr-1"></i> Password tidak dapat diubah di sini.</p>
+                    </div>
+                    <div class="flex justify-end gap-2 mt-4">
+                        <button type="button" class="btn-secondary" onclick="closeModal('editUserModal')">Batal</button>
+                        <button type="submit" class="btn-primary flex items-center gap-1">
+                            <span id="editButtonText">Update User</span>
+                            <span id="editButtonLoading" class="hidden"><i class="fas fa-spinner fa-spin"></i></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="hidden fixed inset-0 z-50">
+        <div class="fixed inset-0 bg-black/40 backdrop-blur-sm" id="deleteModalOverlay"></div>
+        <div class="fixed inset-0 flex items-center justify-center p-4">
+            <div class="bg-white rounded-xl shadow-lg w-full max-w-md relative">
+                <div class="px-6 py-5 text-center">
+                    <div class="w-12 h-12 bg-rose-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-trash-alt text-rose-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-slate-800">Hapus User</h3>
+                    <p class="text-slate-500 text-sm mt-1" id="deleteMessage">Konfirmasi penghapusan user ini?</p>
+                    <div id="deleteUserInfo" class="mt-4 p-3 bg-slate-50 rounded-lg text-left">
+                        <!-- user details will be injected -->
+                    </div>
+                    <div class="flex justify-center gap-3 mt-6">
+                        <button type="button" class="btn-secondary" onclick="closeModal('deleteModal')">Batal</button>
+                        <button id="confirmDeleteBtn" class="btn-danger flex items-center gap-1">
+                            <i class="fas fa-trash-alt text-xs"></i> Hapus
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toasts -->
+    <div id="successToast" class="hidden fixed top-4 right-4 z-50">
+        <div class="bg-emerald-500 text-white px-5 py-3 rounded-lg shadow-lg flex items-center gap-3 animate-slideIn">
+            <i class="fas fa-check-circle text-lg"></i>
+            <div>
+                <p class="font-medium text-sm" id="successMessage">Success</p>
+                <p class="text-emerald-100 text-xs">Changes saved</p>
+            </div>
+        </div>
+    </div>
+    <div id="errorToast" class="hidden fixed top-4 right-4 z-50">
+        <div class="bg-rose-500 text-white px-5 py-3 rounded-lg shadow-lg flex items-center gap-3 animate-slideIn">
+            <i class="fas fa-exclamation-circle text-lg"></i>
+            <div>
+                <p class="font-medium text-sm" id="errorMessage">Error</p>
+                <p class="text-rose-100 text-xs" id="errorDetail">Please try again</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/users.js"></script>
+    <script>
+        // Preserve all existing JS logic. We only add helper functions for modals and UI consistency.
+        // The existing users.js and auth.js will handle all data logic.
+        // Ensure closeModal, showModal functions are globally available (already defined in the original inline script).
+        // We'll redeclare them safely.
+
+        window.closeModal = function(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        };
+        window.showModal = function(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        };
+
+        // Fallback loading hide
+        setTimeout(() => {
+            const loading = document.getElementById('loading');
+            if (loading) loading.style.display = 'none';
+        }, 2500);
+
+        // Mobile menu toggle
+        const mobileBtn = document.getElementById('mobileMenuBtn');
+        if (mobileBtn) {
+            mobileBtn.addEventListener('click', () => {
+                document.getElementById('mobileMenu')?.classList.remove('hidden');
+            });
+        }
+
+        // Setup modal overlays close
+        ['addUserModal', 'editUserModal', 'deleteModal'].forEach(id => {
+            const overlay = document.getElementById(id + 'Overlay');
+            if (overlay) {
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) closeModal(id);
+                });
+            }
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                ['addUserModal', 'editUserModal', 'deleteModal'].forEach(id => {
+                    const modal = document.getElementById(id);
+                    if (modal && !modal.classList.contains('hidden')) closeModal(id);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

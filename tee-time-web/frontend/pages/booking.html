@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Lapangan - TeeTime</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Elegant Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Flatpickr -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/id.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: #F9FAFB; color: #111827; }
+        h1, h2, h3, .heading-serif { font-family: 'Playfair Display', serif; font-weight: 500; letter-spacing: -0.02em; }
+        .nav-link { position: relative; font-weight: 500; transition: color 0.2s ease; color: #1F2937; }
+        .nav-link:hover { color: #000000; }
+        .card-elegant { background: #FFFFFF; border-radius: 1.5rem; transition: all 0.3s cubic-bezier(0.2, 0, 0, 1); border: 1px solid #E5E7EB; box-shadow: 0 1px 2px rgba(0,0,0,0.02), 0 4px 12px rgba(0,0,0,0.02); }
+        .card-elegant:hover { transform: translateY(-4px); box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.08); border-color: #D1D5DB; }
+        .btn-dark { background-color: #111827; color: white; padding: 0.75rem 1.75rem; border-radius: 2rem; font-weight: 500; font-size: 0.95rem; transition: all 0.25s ease; display: inline-flex; align-items: center; gap: 0.5rem; border: 1px solid #111827; }
+        .btn-dark:hover { background-color: #1F2937; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+        .btn-outline { background-color: transparent; color: #1F2937; border: 1px solid #D1D5DB; padding: 0.75rem 1.75rem; border-radius: 2rem; font-weight: 500; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 0.5rem; }
+        .btn-outline:hover { background-color: #F9FAFB; border-color: #9CA3AF; transform: translateY(-1px); }
+        .badge-neutral { background-color: #F3F4F6; color: #1F2937; font-size: 0.7rem; font-weight: 600; padding: 0.25rem 0.85rem; border-radius: 2rem; }
+        .step { position: relative; text-align: center; }
+        .step-number { width: 40px; height: 40px; border-radius: 40px; display: flex; align-items: center; justify-content: center; font-weight: 600; background-color: #F3F4F6; color: #6B7280; margin: 0 auto 0.5rem auto; transition: all 0.2s; }
+        .step.active .step-number { background-color: #111827; color: white; }
+        .step.completed .step-number { background-color: #4B5563; color: white; }
+        .step .step-label { font-size: 0.8rem; font-weight: 500; color: #4B5563; }
+        .step.active .step-label { color: #111827; font-weight: 600; }
+        .facility-card { transition: all 0.2s; cursor: pointer; }
+        .facility-card:hover { border-color: #9CA3AF; background-color: #F9FAFB; }
+        .profile-menu { display: none; position: absolute; right: 0; top: 100%; background: #FFFFFF; min-width: 240px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02); border-radius: 1rem; overflow: hidden; z-index: 1000; border: 1px solid #EDF2F7; margin-top: 0.5rem; }
+        .profile-menu.show { display: block; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #F1F1F1; }
+        ::-webkit-scrollbar-thumb { background: #C1C1C1; border-radius: 10px; }
+        .flatpickr-input { background-color: #ffffff; border: 1px solid #E5E7EB; border-radius: 0.75rem; padding: 0.75rem 1rem; font-size: 0.95rem; color: #1F2937; transition: all 0.2s; cursor: pointer; width: 100%; }
+        .flatpickr-input:focus { outline: none; border-color: #9CA3AF; box-shadow: 0 0 0 3px rgba(156, 163, 175, 0.2); }
+        
+        /* Style tombol jam */
+        .time-btn {
+            padding: 0.6rem 0.75rem;
+            border-radius: 0.75rem;
+            font-weight: 500;
+            text-align: center;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: 1px solid transparent;
+            background-color: #F3F4F6;
+            color: #1F2937;
+            min-width: 70px;
+        }
+        .time-btn.available {
+            background-color: #E8F5E9;
+            border-color: #4CAF50;
+            color: #2E7D32;
+        }
+        .time-btn.available:hover {
+            background-color: #C8E6C9;
+            transform: translateY(-2px);
+        }
+        .time-btn.unavailable {
+            background-color: #F5F5F5;
+            border-color: #E0E0E0;
+            color: #9E9E9E;
+            cursor: not-allowed;
+            text-decoration: line-through;
+            position: relative;
+        }
+        .time-btn.unavailable[data-reason="passed"] {
+            background-color: #FFEBEE;
+            border-color: #FFCDD2;
+            color: #E57373;
+        }
+        .time-btn.unavailable[data-reason="booked"] {
+            background-color: #EEEEEE;
+            border-color: #BDBDBD;
+            color: #757575;
+        }
+        .time-btn.selected {
+            background-color: #1F2937;
+            border-color: #1F2937;
+            color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .jam-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        .jam-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #6B7280;
+            margin-bottom: 0.25rem;
+            display: block;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navbar (SAMA PERSIS) -->
+    <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100">
+        <div class="container mx-auto px-6 md:px-8">
+            <div class="flex justify-between items-center h-16 md:h-20">
+                <div class="flex items-center gap-3">
+                    <div class="leading-tight"><span class="text-xl md:text-2xl font-bold tracking-tight text-gray-900 heading-serif">TeeTime</span></div>
+                </div>
+                <div class="hidden md:flex items-center justify-center space-x-8">
+                    <a href="/home-two" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Beranda</a>
+                    <a href="/booking" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Booking</a>
+                    <a href="/home-two#gallery" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Galeri</a>
+                    <a href="/home-two#about" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Tentang</a>
+                </div>
+                    <div class="relative" id="profileContainer">
+                        <button id="profileButton" class="flex items-center space-x-3 hover:opacity-80 transition">
+                            <div class="text-right hidden md:block"><div id="userName" class="font-semibold text-gray-800 text-sm">Member</div><div class="text-xs text-gray-500">Akun</div></div>
+                            <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center border border-gray-300"><i class="fas fa-user text-gray-600 text-sm"></i></div>
+                        </button>
+                        <div class="profile-menu" id="profileMenu">
+                            <div class="px-5 py-4 border-b border-gray-100"><p class="text-xs text-gray-500">Login sebagai</p><p class="font-semibold text-gray-900 truncate" id="dropdownEmail">user@email.com</p></div>
+                            <a href="/my-bookings" class="block px-5 py-3 text-gray-700 hover:bg-gray-50 transition-colors flex items-center space-x-3"><i class="fas fa-calendar-alt w-5 text-gray-500"></i><span>History Booking</span></a>
+                            <div class="border-t border-gray-100"><button id="logoutButton" class="w-full text-left px-5 py-3 text-red-600 hover:bg-red-50 transition-colors flex items-center space-x-3"><i class="fas fa-sign-out-alt w-5"></i><span>Logout</span></button></div>
+                        </div>
+                    </div>
+                <div class="md:hidden flex items-center gap-4"><button id="mobileMenuBtn" class="text-gray-800 focus:outline-none"><i class="fas fa-bars text-xl"></i></button></div>
+            </div>
+            <div id="mobileMenu" class="hidden md:hidden pb-4 flex flex-col space-y-3 bg-white border-t border-gray-100 mt-1">
+                <a href="/home-two" class="py-2 text-gray-700 hover:text-black font-medium">Beranda</a>
+                <a href="/booking" class="py-2 text-gray-700 hover:text-black font-medium">Booking</a>
+                <a href="/home-two#gallery" class="py-2 text-gray-700 hover:text-black font-medium">Galeri</a>
+                <a href="/home-two#about" class="py-2 text-gray-700 hover:text-black font-medium">Tentang</a>
+                <div class="pt-2 border-t border-gray-100 mt-1">
+                    <div class="flex items-center gap-2 py-2"><i class="fas fa-user-circle text-gray-600"></i><span id="mobileUserName" class="text-gray-800 font-medium">Member</span></div>
+                    <a href="/my-bookings" class="block py-2 text-gray-600 text-sm">History Booking</a>
+                    <button id="mobileLogout" class="block py-2 text-red-600 text-sm text-left">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Steps Progress -->
+    <div class="container mx-auto px-6 md:px-8 py-10">
+        <div class="flex justify-center items-center gap-6 md:gap-12">
+            <div class="step active" id="step1"><div class="step-number">1</div><div class="step-label text-sm">Pilih Lapangan & Waktu</div></div>
+            <div class="w-16 md:w-24 h-px bg-gray-300"></div>
+            <div class="step" id="step2"><div class="step-number">2</div><div class="step-label text-sm">Pembayaran</div></div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-6 md:px-8 pb-16">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left: Daftar Lapangan -->
+            <div class="lg:col-span-1">
+                <div class="card-elegant p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 heading-serif mb-4">Pilih Lapangan</h2>
+                    <div id="fasilitas-list" class="space-y-4"></div>
+                </div>
+            </div>
+            
+            <!-- Right: Form Booking -->
+            <div class="lg:col-span-2">
+                <div class="card-elegant p-6 md:p-8">
+                    <h2 class="text-2xl font-bold text-gray-800 heading-serif mb-6">Detail Booking</h2>
+                    
+                    <div id="selected-facility" class="mb-8 p-5 bg-gray-50 rounded-2xl border border-gray-200 hidden">
+                        <h3 class="text-lg font-bold text-gray-800 mb-3" id="facility-name">-</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div><p class="text-sm text-gray-500">Jenis</p><p class="font-medium" id="facility-type">-</p></div>
+                            <div><p class="text-sm text-gray-500">Harga per Jam</p><p class="font-bold text-gray-800" id="facility-price">Rp 0</p></div>
+                        </div>
+                    </div>
+                    
+                    <form id="bookingForm" class="space-y-6">
+                        <input type="hidden" id="id_fasilitas">
+                        
+                        <!-- Date Selection -->
+                        <div>
+                            <label for="tanggal" class="block text-sm font-medium text-gray-700 mb-2"><i class="fas fa-calendar-alt text-gray-500 mr-2"></i> Pilih Tanggal</label>
+                            <input type="text" id="tanggal" placeholder="Pilih tanggal..." required class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-gray-400 focus:border-transparent outline-none transition bg-white">
+                        </div>
+                        
+                        <!-- Time Selection dengan tombol -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Jam Mulai -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2"><i class="fas fa-play-circle text-gray-500 mr-2"></i> Jam Mulai</label>
+                                <div id="start-time-container" class="jam-container">
+                                    <div class="text-gray-400 text-sm">Pilih lapangan & tanggal terlebih dahulu</div>
+                                </div>
+                            </div>
+                            <!-- Jam Selesai -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2"><i class="fas fa-stop-circle text-gray-500 mr-2"></i> Jam Selesai</label>
+                                <div id="end-time-container" class="jam-container">
+                                    <div class="text-gray-400 text-sm">Pilih jam mulai terlebih dahulu</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="loading-slots" class="hidden p-3 bg-gray-100 rounded-xl text-center text-gray-500"><i class="fas fa-spinner fa-spin mr-2"></i> Mengecek ketersediaan jam...</div>
+                        <div id="availability-result" class="hidden"></div>
+                        
+                        <div id="booking-summary" class="p-5 bg-gray-50 rounded-2xl border border-gray-200 hidden">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">Ringkasan Booking</h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between"><span class="text-gray-600">Lapangan:</span><span class="font-medium" id="summary-facility">-</span></div>
+                                <div class="flex justify-between"><span class="text-gray-600">Tanggal:</span><span class="font-medium" id="summary-date">-</span></div>
+                                <div class="flex justify-between"><span class="text-gray-600">Jam:</span><span class="font-medium" id="summary-time">-</span></div>
+                                <div class="flex justify-between"><span class="text-gray-600">Durasi:</span><span class="font-medium" id="summary-duration">0 jam</span></div>
+                                <div class="border-t pt-3 mt-3"><div class="flex justify-between text-lg font-bold"><span>Total Biaya:</span><span class="text-gray-800" id="summary-total">Rp 0</span></div></div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" id="submitBooking" class="w-full bg-gray-900 hover:bg-gray-800 text-white font-bold py-4 px-4 rounded-xl text-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled><i class="fas fa-paper-plane mr-2"></i>Lanjutkan ke Pembayaran</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-white border-t border-gray-100 py-10 mt-12"><div class="container mx-auto px-6 md:px-8 text-center"><p class="text-lg font-bold text-gray-800 heading-serif">TeeTime Golf Booking</p><p class="text-gray-400 text-sm mt-1">© 2025 TeeTime. All rights reserved.</p></div></footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const token = localStorage.getItem('token');
+            if (!token) { alert('Silakan login terlebih dahulu!'); window.location.href = '/login'; return; }
+            const userData = localStorage.getItem('user');
+            if (userData) {
+                const user = JSON.parse(userData);
+                const firstName = user.name.split(' ')[0];
+                document.getElementById('userName').textContent = firstName;
+                document.getElementById('dropdownEmail').textContent = user.email;
+                const mobileUserName = document.getElementById('mobileUserName');
+                if (mobileUserName) mobileUserName.textContent = firstName;
+            }
+            loadFasilitas();
+            setupProfileDropdown();
+            
+            const dateInput = document.getElementById('tanggal');
+            const today = new Date();
+            const flatpickrInstance = flatpickr(dateInput, {
+                locale: 'id', dateFormat: 'Y-m-d', minDate: today, disableMobile: true,
+                onChange: function(selectedDates, dateStr) { if (document.getElementById('id_fasilitas').value) updateStartTimeOptions(); }
+            });
+            flatpickrInstance.setDate(new Date().toISOString().split('T')[0]);
+            
+            document.getElementById('bookingForm').addEventListener('submit', handleBookingSubmit);
+            const mobileBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            if (mobileBtn && mobileMenu) mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        });
+        
+        let selectedFacilityData = null;
+        let currentSelectedStart = null;
+        let currentSelectedEnd = null;
+        const allStartTimes = ['06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
+        const allEndTimes = ['07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
+        
+        async function loadFasilitas() {
+            try {
+                const response = await fetch('/api/fasilitas');
+                const data = await response.json();
+                if (data.success) {
+                    const container = document.getElementById('fasilitas-list');
+                    container.innerHTML = '';
+                    data.data.forEach(fasilitas => {
+                        const card = document.createElement('div');
+                        card.className = 'facility-card border border-gray-200 rounded-xl p-4 hover:shadow-sm transition';
+                        card.dataset.id = fasilitas.id;
+                        card.innerHTML = `
+                            <div class="flex justify-between items-start"><div><h3 class="font-bold text-gray-800">${fasilitas.nama_lapangan}</h3><p class="text-sm text-gray-500">${fasilitas.jenis}</p></div><span class="font-bold text-gray-800">${formatRupiah(fasilitas.harga_per_jam)}/jam</span></div>
+                            <p class="text-sm text-gray-500 mt-2 truncate">${fasilitas.deskripsi || ''}</p>
+                            <button class="select-facility mt-3 bg-gray-900 hover:bg-gray-800 text-white px-4 py-2 rounded-xl text-sm w-full transition">Pilih Lapangan</button>
+                        `;
+                        container.appendChild(card);
+                    });
+                    document.querySelectorAll('.facility-card').forEach(card => {
+                        const btn = card.querySelector('.select-facility');
+                        btn.addEventListener('click', (e) => { e.stopPropagation(); selectFacility(card.dataset.id); });
+                    });
+                }
+            } catch (error) { console.error('Error loading fasilitas:', error); }
+        }
+        
+        function formatRupiah(angka) {
+            return 'Rp ' + Math.floor(angka).toLocaleString('id-ID');
+        }
+        
+        async function selectFacility(id) {
+            try {
+                const response = await fetch(`/api/fasilitas/${id}`);
+                const data = await response.json();
+                if (data.success) {
+                    selectedFacilityData = data.data;
+                    document.getElementById('selected-facility').classList.remove('hidden');
+                    document.getElementById('facility-name').textContent = selectedFacilityData.nama_lapangan;
+                    document.getElementById('facility-type').textContent = selectedFacilityData.jenis;
+                    document.getElementById('facility-price').textContent = formatRupiah(selectedFacilityData.harga_per_jam);
+                    document.getElementById('id_fasilitas').value = selectedFacilityData.id;
+                    document.getElementById('step1').classList.add('completed');
+                    document.getElementById('step2').classList.add('active');
+                    // Reset pilihan
+                    currentSelectedStart = null;
+                    currentSelectedEnd = null;
+                    document.getElementById('start-time-container').innerHTML = '<div class="text-gray-400 text-sm">Memuat jam tersedia...</div>';
+                    document.getElementById('end-time-container').innerHTML = '<div class="text-gray-400 text-sm">Pilih jam mulai terlebih dahulu</div>';
+                    document.getElementById('booking-summary').classList.add('hidden');
+                    document.getElementById('availability-result').classList.add('hidden');
+                    document.getElementById('submitBooking').disabled = true;
+                    await updateStartTimeOptions();
+                }
+            } catch (error) { console.error('Error:', error); }
+        }
+        
+        // Fungsi untuk cek apakah jam mulai sudah lewat batas (15 menit sebelum jam) untuk hari ini
+        function isStartTimePassed(startTime, selectedDateStr) {
+            const todayStr = new Date().toISOString().split('T')[0];
+            if (selectedDateStr !== todayStr) return false;
+            const [hour, minute] = startTime.split(':').map(Number);
+            const now = new Date();
+            const currentTotalMinutes = now.getHours() * 60 + now.getMinutes();
+            const startTotalMinutes = hour * 60;
+            // Batas: 15 menit sebelum jam mulai. Jika sekarang sudah melebihi batas, maka lewat.
+            return currentTotalMinutes > (startTotalMinutes - 15);
+        }
+        
+        async function updateStartTimeOptions() {
+            const id_fasilitas = document.getElementById('id_fasilitas').value;
+            const tanggal = document.getElementById('tanggal').value;
+            if (!id_fasilitas || !tanggal) return;
+            
+            const loadingDiv = document.getElementById('loading-slots');
+            loadingDiv.classList.remove('hidden');
+            
+            // Untuk setiap jam mulai, cek ketersediaan untuk slot 1 jam ke depan (start sampai start+1)
+            const promises = allStartTimes.map(start => {
+                const end = getNextHour(start);
+                return fetch('/api/fasilitas/check-availability', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id_fasilitas, tanggal, jam_mulai: start, jam_selesai: end })
+                }).then(res => res.json())
+                  .then(data => ({ start, available: data.success && data.available }));
+            });
+            
+            try {
+                const results = await Promise.all(promises);
+                const container = document.getElementById('start-time-container');
+                container.innerHTML = '';
+                
+                for (const { start, available } of results) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = start;
+                    btn.className = 'time-btn';
+                    const isPassed = isStartTimePassed(start, tanggal);
+                    let disabled = false;
+                    
+                    if (isPassed) {
+                        disabled = true;
+                        btn.classList.add('unavailable');
+                        btn.setAttribute('data-reason', 'passed');
+                        btn.title = 'Jam sudah lewat (maksimal booking 15 menit sebelum jam)';
+                    } else if (!available) {
+                        disabled = true;
+                        btn.classList.add('unavailable');
+                        btn.setAttribute('data-reason', 'booked');
+                        btn.title = 'Jam sudah terisi, silahkan pilih jam lain';
+                    } else {
+                        btn.classList.add('available');
+                        btn.title = 'Tersedia, klik untuk memilih';
+                    }
+                    
+                    if (disabled) {
+                        btn.disabled = true;
+                    } else {
+                        btn.addEventListener('click', () => selectStartTime(start));
+                    }
+                    
+                    if (currentSelectedStart === start) {
+                        btn.classList.add('selected');
+                    }
+                    container.appendChild(btn);
+                }
+                // Reset end time container
+                document.getElementById('end-time-container').innerHTML = '<div class="text-gray-400 text-sm">Pilih jam mulai terlebih dahulu</div>';
+                currentSelectedEnd = null;
+                document.getElementById('availability-result').classList.add('hidden');
+                document.getElementById('booking-summary').classList.add('hidden');
+                document.getElementById('submitBooking').disabled = true;
+            } catch (error) {
+                console.error('Error checking start times:', error);
+            } finally {
+                loadingDiv.classList.add('hidden');
+            }
+        }
+        
+        function selectStartTime(start) {
+            if (currentSelectedStart === start) return;
+            currentSelectedStart = start;
+            // Update tampilan tombol
+            const btns = document.querySelectorAll('#start-time-container .time-btn');
+            btns.forEach(btn => {
+                if (btn.textContent === start) btn.classList.add('selected');
+                else btn.classList.remove('selected');
+            });
+            // Load end times
+            updateEndTimeOptions(start);
+        }
+        
+        async function updateEndTimeOptions(jamMulai) {
+            const id_fasilitas = document.getElementById('id_fasilitas').value;
+            const tanggal = document.getElementById('tanggal').value;
+            if (!id_fasilitas || !tanggal || !jamMulai) return;
+            
+            const loadingDiv = document.getElementById('loading-slots');
+            loadingDiv.classList.remove('hidden');
+            
+            // Cari index jamMulai di allStartTimes, lalu jam selesai yang mungkin adalah dari jamMulai+1 sampai 18:00
+            const startIndex = allStartTimes.indexOf(jamMulai);
+            if (startIndex === -1) return;
+            // possibleEnds adalah semua jam dari allEndTimes yang lebih besar dari jamMulai
+            const possibleEnds = allEndTimes.filter(end => {
+                const endHour = parseInt(end.split(':')[0]);
+                const startHour = parseInt(jamMulai.split(':')[0]);
+                return endHour > startHour;
+            });
+            
+            // Untuk setiap kemungkinan jam selesai, cek ketersediaan
+            const promises = possibleEnds.map(end => {
+                return fetch('/api/fasilitas/check-availability', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id_fasilitas, tanggal, jam_mulai: jamMulai, jam_selesai: end })
+                }).then(res => res.json())
+                  .then(data => ({ end, available: data.success && data.available }));
+            });
+            
+            try {
+                const results = await Promise.all(promises);
+                const container = document.getElementById('end-time-container');
+                container.innerHTML = '';
+                let anyAvailable = false;
+                for (const { end, available } of results) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = end;
+                    btn.className = 'time-btn';
+                    if (!available) {
+                        btn.classList.add('unavailable');
+                        btn.setAttribute('data-reason', 'booked');
+                        btn.title = 'Jam selesai tidak tersedia (sudah dibooking atau bentrok)';
+                        btn.disabled = true;
+                    } else {
+                        btn.classList.add('available');
+                        btn.title = 'Tersedia, klik untuk memilih';
+                        btn.addEventListener('click', () => selectEndTime(jamMulai, end));
+                        anyAvailable = true;
+                    }
+                    if (currentSelectedEnd === end) {
+                        btn.classList.add('selected');
+                    }
+                    container.appendChild(btn);
+                }
+                if (!anyAvailable) {
+                    container.innerHTML = '<div class="text-gray-400 text-sm">Tidak ada jam selesai yang tersedia</div>';
+                }
+                // Reset summary dan availability
+                document.getElementById('availability-result').classList.add('hidden');
+                document.getElementById('booking-summary').classList.add('hidden');
+                document.getElementById('submitBooking').disabled = true;
+                currentSelectedEnd = null;
+            } catch (error) {
+                console.error('Error checking end times:', error);
+            } finally {
+                loadingDiv.classList.add('hidden');
+            }
+        }
+        
+        function selectEndTime(start, end) {
+            currentSelectedEnd = end;
+            // Update tampilan tombol end
+            const btns = document.querySelectorAll('#end-time-container .time-btn');
+            btns.forEach(btn => {
+                if (btn.textContent === end) btn.classList.add('selected');
+                else btn.classList.remove('selected');
+            });
+            // Langsung cek availability dan update summary
+            checkAvailabilityWithTimes(start, end);
+        }
+        
+        async function checkAvailabilityWithTimes(jam_mulai, jam_selesai) {
+            const id_fasilitas = document.getElementById('id_fasilitas').value;
+            const tanggal = document.getElementById('tanggal').value;
+            if (!id_fasilitas || !tanggal || !jam_mulai || !jam_selesai) return;
+            
+            try {
+                const response = await fetch('/api/fasilitas/check-availability', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id_fasilitas, tanggal, jam_mulai, jam_selesai })
+                });
+                const data = await response.json();
+                if (data.success && data.available) {
+                    showAvailabilityResult(true, 'Lapangan tersedia pada jam tersebut');
+                    updateBookingSummary(jam_mulai, jam_selesai);
+                } else {
+                    showAvailabilityResult(false, data.message || 'Lapangan tidak tersedia pada jam segitu');
+                    document.getElementById('submitBooking').disabled = true;
+                }
+            } catch (error) {
+                console.error('Error checking availability:', error);
+                showAvailabilityResult(false, 'Terjadi kesalahan. Silakan coba lagi.');
+            }
+        }
+        
+        function showAvailabilityResult(available, message) {
+            const container = document.getElementById('availability-result');
+            const submitBtn = document.getElementById('submitBooking');
+            if (available) {
+                container.innerHTML = `<div class="p-4 bg-green-50 border border-green-200 rounded-xl"><div class="flex items-center"><i class="fas fa-check-circle text-green-700 mr-3"></i><p class="text-green-700">${message}</p></div></div>`;
+                submitBtn.disabled = false;
+            } else {
+                container.innerHTML = `<div class="p-4 bg-red-50 border border-red-200 rounded-xl"><div class="flex items-center"><i class="fas fa-times-circle text-red-600 mr-3"></i><p class="text-red-700">${message}</p></div></div>`;
+                submitBtn.disabled = true;
+            }
+            container.classList.remove('hidden');
+        }
+        
+        async function updateBookingSummary(jam_mulai, jam_selesai) {
+            const id_fasilitas = document.getElementById('id_fasilitas').value;
+            const tanggal = document.getElementById('tanggal').value;
+            if (!id_fasilitas || !tanggal || !jam_mulai || !jam_selesai) return;
+            if (!selectedFacilityData) {
+                const res = await fetch(`/api/fasilitas/${id_fasilitas}`);
+                const data = await res.json();
+                if (data.success) selectedFacilityData = data.data;
+                else return;
+            }
+            const fasilitas = selectedFacilityData;
+            const start = new Date(`1970-01-01T${jam_mulai}:00`);
+            const end = new Date(`1970-01-01T${jam_selesai}:00`);
+            const duration = (end - start) / (1000 * 60 * 60);
+            const total = duration * fasilitas.harga_per_jam;
+            const dateObj = new Date(tanggal);
+            const formattedDate = dateObj.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('summary-facility').textContent = fasilitas.nama_lapangan;
+            document.getElementById('summary-date').textContent = formattedDate;
+            document.getElementById('summary-time').textContent = `${jam_mulai} - ${jam_selesai}`;
+            document.getElementById('summary-duration').textContent = `${duration} jam`;
+            document.getElementById('summary-total').textContent = formatRupiah(total);
+            document.getElementById('booking-summary').classList.remove('hidden');
+        }
+        
+        async function handleBookingSubmit(e) {
+            e.preventDefault();
+            if (!currentSelectedStart || !currentSelectedEnd) {
+                alert('Silakan pilih jam mulai dan jam selesai terlebih dahulu');
+                return;
+            }
+            const token = localStorage.getItem('token');
+            const id_fasilitas = document.getElementById('id_fasilitas').value;
+            const tanggal = document.getElementById('tanggal').value;
+            const jam_mulai = currentSelectedStart;
+            const jam_selesai = currentSelectedEnd;
+            const button = document.getElementById('submitBooking');
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Memproses...';
+            button.disabled = true;
+            try {
+                const response = await fetch('/api/bookings', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ id_fasilitas, tanggal, jam_mulai, jam_selesai })
+                });
+                const data = await response.json();
+                if (data.success) window.location.href = `/payment-instruction?kode=${data.data.kode_booking}`;
+                else { alert('Booking gagal: ' + data.message); button.innerHTML = originalText; button.disabled = false; }
+            } catch (error) { alert('Terjadi kesalahan: ' + error.message); button.innerHTML = originalText; button.disabled = false; }
+        }
+        
+        function setupProfileDropdown() {
+            const profileButton = document.getElementById('profileButton');
+            const profileMenu = document.getElementById('profileMenu');
+            const profileContainer = document.getElementById('profileContainer');
+            if (profileButton) {
+                profileButton.addEventListener('click', function(e) { e.stopPropagation(); profileMenu.classList.toggle('show'); });
+            }
+            document.addEventListener('click', function(e) { if (profileContainer && !profileContainer.contains(e.target)) profileMenu.classList.remove('show'); });
+            const logoutButton = document.getElementById('logoutButton');
+            const mobileLogout = document.getElementById('mobileLogout');
+            const logoutHandler = () => { localStorage.removeItem('token'); localStorage.removeItem('user'); window.location.href = '/'; };
+            if (logoutButton) logoutButton.addEventListener('click', logoutHandler);
+            if (mobileLogout) mobileLogout.addEventListener('click', logoutHandler);
+        }
+        
+        function getNextHour(time) { const hours = parseInt(time.split(':')[0]); const next = hours + 1; return `${next.toString().padStart(2, '0')}:00`; }
+    </script>
+</body>
+</html>

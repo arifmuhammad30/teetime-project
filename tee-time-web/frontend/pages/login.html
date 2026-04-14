@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Login - TeeTime</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Elegant Fonts: Inter + Playfair Display -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F9FAFB;
+            color: #111827;
+        }
+        
+        h1, h2, h3, .heading-serif {
+            font-family: 'Playfair Display', serif;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+        }
+        
+        .btn-dark {
+            background-color: #111827;
+            color: white;
+            padding: 0.75rem 1.75rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: 1px solid #111827;
+        }
+        
+        .btn-dark:hover {
+            background-color: #1F2937;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #E5E7EB;
+            border-radius: 0.75rem;
+            outline: none;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+        
+        .input-field:focus {
+            border-color: #111827;
+            ring: 2px solid #111827;
+            box-shadow: 0 0 0 2px rgba(17,24,39,0.1);
+        }
+        
+        .label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #4B5563;
+            margin-bottom: 0.25rem;
+        }
+    </style>
+</head>
+<body class="bg-white">
+    <div class="flex flex-col md:flex-row min-h-screen">
+        <!-- Left side: Image full height -->
+        <div class="relative md:w-1/2 h-64 md:h-auto bg-gray-900">
+            <img src="https://images.squarespace-cdn.com/content/v1/52780078e4b0782c048f31cb/1758312355945-D0L689YVQJIQ0L6XB1E7/25USWO_0527_12095224__LW30746.jpg?format=2500w" 
+                 alt="Golf course" 
+                 class="absolute inset-0 w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-transparent"></div>
+            <div class="absolute bottom-0 left-0 p-8 text-white">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="text-xl font-bold tracking-tight heading-serif">TeeTime</span>
+                </div>
+                <h2 class="text-3xl font-bold heading-serif">Tee Off Your Perfect Day</h2>
+                <p class="text-white/80 text-sm mt-2 max-w-md">Platform booking lapangan golf premium, cepat dan mudah.</p>
+                <div class="mt-6 italic text-white/70 text-sm border-l-2 border-white/50 pl-3">
+                    "Golf is the closest game to the game we call life."<br>— Francis Ouimet
+                </div>
+            </div>
+        </div>
+
+        <!-- Right side: Form full height -->
+        <div class="flex items-center justify-center md:w-1/2 p-6 md:p-12 bg-white">
+            <div class="w-full max-w-md">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl font-bold text-gray-900 heading-serif">Masuk ke Akun</h2>
+                    <p class="text-gray-500 text-sm mt-1">Masukkan email dan password Anda</p>
+                </div>
+
+                <form id="loginForm" class="space-y-5">
+                    <div>
+                        <label for="email" class="label">Email</label>
+                        <input type="email" id="email" name="email" required
+                               class="input-field"
+                               placeholder="nama@email.com">
+                    </div>
+                    <div>
+                        <label for="password" class="label">Password</label>
+                        <input type="password" id="password" name="password" required
+                               class="input-field"
+                               placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn-dark w-full justify-center py-3 mt-4">
+                        <i class="fas fa-sign-in-alt"></i> Masuk
+                    </button>
+                </form>
+
+                <div class="mt-6 text-center text-sm text-gray-500">
+                    Belum punya akun?
+                    <a href="/register" class="font-semibold text-gray-900 hover:text-gray-700 transition">
+                        Daftar sekarang
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof initLoginForm === 'function') {
+                initLoginForm();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan | Tee Time Golf</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- SheetJS CDN untuk export Excel -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <base href="/">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap');
+        * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+
+        .sidebar-item {
+            transition: all 0.2s ease;
+        }
+        .sidebar-item.active {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-weight: 500;
+        }
+        .sidebar-item:not(.active):hover {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .stat-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+
+        .loading-spinner {
+            border: 3px solid #e2e8f0;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .badge-admin {
+            background-color: #ede9fe;
+            color: #5b21b6;
+        }
+        .badge-petugas {
+            background-color: #fed7aa;
+            color: #b45309;
+        }
+        .badge-user {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] antialiased">
+
+    <!-- Loading Overlay -->
+    <div id="loading" class="fixed inset-0 bg-white/95 backdrop-blur-sm flex items-center justify-center z-50">
+        <div class="text-center">
+            <div class="loading-spinner mx-auto mb-4"></div>
+            <p class="text-slate-600 text-sm font-medium">Memuat data laporan...</p>
+        </div>
+    </div>
+
+    <!-- ========== SIDEBAR (sama persis dengan users.html) ========== -->
+    <aside class="fixed inset-y-0 left-0 w-64 bg-white border-r border-slate-200 hidden md:block z-20 shadow-sm">
+        <div class="flex items-center px-6 h-16 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-golf-ball text-white text-sm"></i>
+                </div>
+                <div>
+                    <h1 class="text-slate-800 font-semibold text-lg tracking-tight">Tee Time</h1>
+                    <p class="text-slate-400 text-[11px] leading-tight">Admin Panel</p>
+                </div>
+            </div>
+        </div>
+
+        <nav class="px-3 py-5">
+            <div class="space-y-1">
+                <a href="index.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-tachometer-alt w-5"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="users.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-users w-5"></i>
+                    <span>Users</span>
+                </a>
+                <a href="bookings.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-calendar-alt w-5"></i>
+                    <span>Booking</span>
+                </a>
+                <a href="fasilitas.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-flag w-5"></i>
+                    <span>Lapangan</span>
+                </a>
+                <a href="logs.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-history w-5"></i>
+                    <span>Logs</span>
+                </a>
+                <a href="laporan.html" class="sidebar-item active flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 text-sm font-medium">
+                    <i class="fas fa-chart-bar w-5"></i>
+                    <span>Laporan</span>
+                </a>
+            </div>
+
+            <div class="my-6 border-t border-slate-100"></div>
+
+            <div class="px-3">
+                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Statistik Singkat</p>
+                <div class="space-y-2.5">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">Total Revenue</span>
+                        <span id="sidebarRevenue" class="text-slate-700 font-medium">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">Booking Sukses</span>
+                        <span id="sidebarSuccess" class="text-slate-700 font-medium">0</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">Lapang Favorit</span>
+                        <span id="sidebarFavorite" class="text-slate-700 font-medium">-</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-slate-100">
+            <p class="text-slate-400 text-[11px] text-center">Tee Time Golf v2.0</p>
+        </div>
+    </aside>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <div class="md:ml-64 min-h-screen flex flex-col">
+        <!-- Top Navigation -->
+        <header class="bg-white/80 backdrop-blur-sm sticky top-0 z-10 border-b border-slate-200">
+            <div class="flex items-center justify-between px-6 py-3.5">
+                <div>
+                    <h1 class="text-xl font-semibold text-slate-800 tracking-tight">Laporan & Statistik</h1>
+                    <p class="text-slate-500 text-xs mt-0.5">Ringkasan keseluruhan data sistem</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <!-- Tombol Export Excel -->
+                    <button id="exportExcelBtn" class="flex items-center gap-2 px-3.5 py-1.8 bg-emerald-50 text-emerald-700 text-sm font-medium rounded-lg hover:bg-emerald-100 transition shadow-sm border border-emerald-200">
+                        <i class="fas fa-file-excel"></i>
+                        <span>Export Excel</span>
+                    </button>
+                    <button id="refreshBtn" class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-lg transition">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button id="logoutBtn" class="flex items-center gap-2 px-3.5 py-1.8 bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition shadow-sm">
+                        <i class="fas fa-sign-out-alt text-slate-500 text-xs"></i>
+                        <span>Keluar</span>
+                    </button>
+                    <button id="mobileMenuBtn" class="md:hidden p-2 text-slate-600 rounded-lg hover:bg-slate-100">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 p-6 lg:p-8">
+            <!-- Stats Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+                <!-- Card: Total Pendapatan -->
+                <div class="stat-card bg-white rounded-xl border border-slate-200 p-5">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-rupiah-sign text-emerald-600 text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-slate-500 text-xs uppercase font-medium">Total Pendapatan</p>
+                            <p id="totalRevenue" class="text-2xl font-bold text-slate-800">Rp 0</p>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-xs text-slate-400">
+                        <i class="fas fa-info-circle mr-1"></i> Dari semua transaksi <strong>disetujui + lunas</strong>
+                    </div>
+                </div>
+
+                <!-- Card: Total Booking -->
+                <div class="stat-card bg-white rounded-xl border border-slate-200 p-5">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-calendar-alt text-blue-600 text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-slate-500 text-xs uppercase font-medium">Total Booking</p>
+                            <p id="totalBookings" class="text-2xl font-bold text-slate-800">0</p>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-xs text-slate-400">
+                        <i class="fas fa-info-circle mr-1"></i> Semua booking (apapun statusnya)
+                    </div>
+                </div>
+
+                <!-- Card: Booking Berhasil -->
+                <div class="stat-card bg-white rounded-xl border border-slate-200 p-5">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-green-50 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-check-circle text-green-600 text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-slate-500 text-xs uppercase font-medium">Booking Berhasil</p>
+                            <p id="successfulBookings" class="text-2xl font-bold text-slate-800">0</p>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-xs text-slate-400">
+                        <i class="fas fa-info-circle mr-1"></i> Status <strong>disetujui + lunas</strong>
+                    </div>
+                </div>
+
+                <!-- Card: Booking Ditolak -->
+                <div class="stat-card bg-white rounded-xl border border-slate-200 p-5">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-rose-50 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-times-circle text-rose-600 text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-slate-500 text-xs uppercase font-medium">Booking Ditolak</p>
+                            <p id="rejectedBookings" class="text-2xl font-bold text-slate-800">0</p>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-xs text-slate-400">
+                        <i class="fas fa-info-circle mr-1"></i> Status <strong>ditolak</strong>
+                    </div>
+                </div>
+
+                <!-- Card: Lapang Terfavorit -->
+                <div class="stat-card bg-white rounded-xl border border-slate-200 p-5">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-amber-50 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-trophy text-amber-600 text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-slate-500 text-xs uppercase font-medium">Lapang Terfavorit</p>
+                            <p id="favoriteFacility" class="text-2xl font-bold text-slate-800">-</p>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-xs text-slate-400">
+                        <i class="fas fa-info-circle mr-1"></i> Paling sering dipesan
+                    </div>
+                </div>
+
+                <!-- Card: User Aktif -->
+                <div class="stat-card bg-white rounded-xl border border-slate-200 p-5">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-purple-50 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-users text-purple-600 text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-slate-500 text-xs uppercase font-medium">User Aktif</p>
+                            <p id="activeUsers" class="text-2xl font-bold text-slate-800">0</p>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-xs text-slate-400">
+                        <i class="fas fa-info-circle mr-1"></i> Jumlah user yang pernah booking
+                    </div>
+                </div>
+            </div>
+
+            <!-- Optional: Detail informasi tambahan -->
+            <div class="bg-white rounded-xl border border-slate-200 p-5 mt-4">
+                <h2 class="text-base font-semibold text-slate-800 mb-3">Catatan Laporan</h2>
+                <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+                    <li>Data diambil dari seluruh riwayat yang tercatat dalam sistem.</li>
+                    <li>Pendapatan dihitung berdasarkan <strong>harga_per_jam × durasi booking</strong> untuk setiap booking yang berstatus <strong>disetujui & lunas</strong>.</li>
+                    <li>Lapang terfavorit dihitung dari jumlah booking (apapun statusnya).</li>
+                    <li>User aktif adalah user yang memiliki minimal 1 booking (status apapun).</li>
+                </ul>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="border-t border-slate-200 bg-white py-3.5 px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center text-xs text-slate-400">
+                <p>© 2025 Tee Time Golf Management System • Laporan Statistik</p>
+                <div class="flex items-center gap-3 mt-2 md:mt-0">
+                    <span>Terakhir diperbarui: <span id="lastUpdated">-</span></span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ========== MOBILE MENU (sama persis dengan users.html) ========== -->
+    <div id="mobileMenu" class="md:hidden fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="document.getElementById('mobileMenu').classList.add('hidden')"></div>
+        <div class="absolute left-0 top-0 bottom-0 w-72 bg-white shadow-xl flex flex-col">
+            <div class="p-5 border-b border-slate-100 flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-golf-ball text-white text-sm"></i>
+                    </div>
+                    <span class="font-semibold text-slate-800">Tee Time</span>
+                </div>
+                <button onclick="document.getElementById('mobileMenu').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <nav class="flex-1 p-4">
+                <div class="space-y-1">
+                    <a href="index.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 rounded-lg hover:bg-slate-50">
+                        <i class="fas fa-tachometer-alt w-5"></i> Dashboard
+                    </a>
+                    <a href="users.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 rounded-lg hover:bg-slate-50">
+                        <i class="fas fa-users w-5"></i> Users
+                    </a>
+                    <a href="bookings.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 rounded-lg hover:bg-slate-50">
+                        <i class="fas fa-calendar-alt w-5"></i> Booking
+                    </a>
+                    <a href="fasilitas.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 rounded-lg hover:bg-slate-50">
+                        <i class="fas fa-flag w-5"></i> Lapangan
+                    </a>
+                    <a href="logs.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 rounded-lg hover:bg-slate-50">
+                        <i class="fas fa-history w-5"></i> Logs
+                    </a>
+                    <a href="laporan.html" class="flex items-center gap-3 px-4 py-3 bg-slate-50 text-slate-800 rounded-lg font-medium">
+                        <i class="fas fa-chart-bar w-5"></i> Laporan
+                    </a>
+                </div>
+                <div class="mt-6 pt-5 border-t border-slate-100">
+                    <div id="mobileUserInfo" class="flex items-center gap-3 px-2 py-2">
+                        <div class="w-9 h-9 bg-slate-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user-circle text-slate-500"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm font-medium text-slate-700">Loading...</p>
+                            <p class="text-xs text-slate-400">Admin</p>
+                        </div>
+                    </div>
+                    <button id="mobileLogoutBtn" class="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50">
+                        <i class="fas fa-sign-out-alt text-slate-500"></i> Logout
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script>
+        // Fungsi untuk memuat data laporan dari backend (sama seperti sebelumnya)
+        async function loadReportData() {
+            const token = localStorage.getItem('admin_token') || localStorage.getItem('token');
+            if (!token) {
+                console.error('Token tidak ditemukan, redirect ke login');
+                window.location.href = '/login';
+                return;
+            }
+
+            try {
+                // Gunakan endpoint summary (disesuaikan dengan backend nanti)
+                // Jika belum ada, kita bisa panggil beberapa endpoint terpisah.
+                // Sementara kita asumsikan ada endpoint: /api/reports/summary
+                const response = await fetch('/api/reports/summary', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) {
+                    // Fallback: coba hit manual ke beberapa endpoint yang sudah ada
+                    await loadFallbackData(token);
+                    return;
+                }
+
+                const data = await response.json();
+                if (data.success) {
+                    updateUI(data.data);
+                } else {
+                    console.warn('Summary API error, menggunakan fallback');
+                    await loadFallbackData(token);
+                }
+            } catch (error) {
+                console.error('Gagal fetch summary:', error);
+                await loadFallbackData(token);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('lastUpdated').innerText = new Date().toLocaleString();
+            }
+        }
+
+        // Fallback: mengambil data dari beberapa endpoint yang sudah ada (bookings, fasilitas, users)
+        async function loadFallbackData(token) {
+            try {
+                // Ambil semua bookings
+                const bookingsRes = await fetch('/api/bookings', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const bookingsData = await bookingsRes.json();
+                const bookings = bookingsData.success ? bookingsData.data : [];
+
+                // Ambil semua fasilitas (untuk nama lapangan)
+                const fasilitasRes = await fetch('/api/fasilitas', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const fasilitasData = await fasilitasRes.json();
+                const fasilitas = fasilitasData.success ? fasilitasData.data : [];
+
+                // Ambil semua users (untuk user aktif)
+                const usersRes = await fetch('/api/users', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const usersData = await usersRes.json();
+                const users = usersData.success ? usersData.data : [];
+
+                // Hitung statistik dari bookings
+                let totalRevenue = 0;
+                let totalBookings = bookings.length;
+                let successfulBookings = 0;
+                let rejectedBookings = 0;
+                const facilityCount = {};
+
+                for (const booking of bookings) {
+                    // total booking semua
+                    // booking berhasil: status_booking = 'disetujui' dan status_pembayaran = 'lunas'
+                    if (booking.status_booking === 'disetujui' && booking.status_pembayaran === 'lunas') {
+                        successfulBookings++;
+                        // hitung revenue: butuh harga_per_jam dari fasilitas dan durasi
+                        const facility = fasilitas.find(f => f.id == booking.id_fasilitas);
+                        if (facility && booking.jam_mulai && booking.jam_selesai) {
+                            const [startHour, startMin] = booking.jam_mulai.split(':').map(Number);
+                            const [endHour, endMin] = booking.jam_selesai.split(':').map(Number);
+                            const duration = (endHour + endMin/60) - (startHour + startMin/60);
+                            if (duration > 0) {
+                                totalRevenue += facility.harga_per_jam * duration;
+                            }
+                        }
+                    }
+                    if (booking.status_booking === 'ditolak') {
+                        rejectedBookings++;
+                    }
+                    // hitung frekuensi lapangan
+                    const facId = booking.id_fasilitas;
+                    facilityCount[facId] = (facilityCount[facId] || 0) + 1;
+                }
+
+                // Cari lapangan terfavorit
+                let favoriteFacilityId = null;
+                let maxCount = 0;
+                for (const [id, count] of Object.entries(facilityCount)) {
+                    if (count > maxCount) {
+                        maxCount = count;
+                        favoriteFacilityId = id;
+                    }
+                }
+                const favoriteFacility = fasilitas.find(f => f.id == favoriteFacilityId);
+                const favoriteName = favoriteFacility ? favoriteFacility.nama_lapangan : '-';
+
+                // User aktif: user yang memiliki setidaknya 1 booking (id_user unik)
+                const uniqueUserIds = new Set(bookings.map(b => b.id_user).filter(id => id));
+                const activeUsersCount = uniqueUserIds.size;
+
+                const reportData = {
+                    totalRevenue: totalRevenue,
+                    totalBookings: totalBookings,
+                    successfulBookings: successfulBookings,
+                    rejectedBookings: rejectedBookings,
+                    favoriteFacility: favoriteName,
+                    activeUsers: activeUsersCount
+                };
+                updateUI(reportData);
+            } catch (err) {
+                console.error('Fallback error:', err);
+                // Tampilkan data kosong atau mock
+                updateUI({
+                    totalRevenue: 0,
+                    totalBookings: 0,
+                    successfulBookings: 0,
+                    rejectedBookings: 0,
+                    favoriteFacility: 'Tidak ada data',
+                    activeUsers: 0
+                });
+            }
+        }
+
+        function updateUI(data) {
+            document.getElementById('totalRevenue').innerText = formatRupiah(data.totalRevenue);
+            document.getElementById('totalBookings').innerText = data.totalBookings;
+            document.getElementById('successfulBookings').innerText = data.successfulBookings;
+            document.getElementById('rejectedBookings').innerText = data.rejectedBookings;
+            document.getElementById('favoriteFacility').innerText = data.favoriteFacility;
+            document.getElementById('activeUsers').innerText = data.activeUsers;
+            // Sidebar
+            document.getElementById('sidebarRevenue').innerText = formatRupiah(data.totalRevenue);
+            document.getElementById('sidebarSuccess').innerText = data.successfulBookings;
+            document.getElementById('sidebarFavorite').innerText = data.favoriteFacility;
+        }
+
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(angka);
+        }
+
+        // Fungsi Export ke Excel
+        function exportToExcel() {
+            // Ambil data dari DOM (angka yang sudah ter-update)
+            const totalRevenue = document.getElementById('totalRevenue').innerText;
+            const totalBookings = document.getElementById('totalBookings').innerText;
+            const successfulBookings = document.getElementById('successfulBookings').innerText;
+            const rejectedBookings = document.getElementById('rejectedBookings').innerText;
+            const favoriteFacility = document.getElementById('favoriteFacility').innerText;
+            const activeUsers = document.getElementById('activeUsers').innerText;
+            const lastUpdated = document.getElementById('lastUpdated').innerText;
+
+            // Siapkan data untuk worksheet
+            const data = [
+                ['Laporan Sistem Tee Time Golf'],
+                [''],
+                ['Tanggal Laporan', new Date().toLocaleString()],
+                ['Terakhir Update', lastUpdated],
+                [''],
+                ['Metrik', 'Nilai'],
+                ['Total Pendapatan', totalRevenue],
+                ['Total Booking', totalBookings],
+                ['Booking Berhasil (Disetujui & Lunas)', successfulBookings],
+                ['Booking Ditolak', rejectedBookings],
+                ['Lapangan Terfavorit', favoriteFacility],
+                ['User Aktif (Pernah Booking)', activeUsers],
+                [''],
+                ['Catatan:'],
+                ['1. Pendapatan dihitung dari harga_per_jam × durasi booking untuk booking dengan status disetujui & lunas.'],
+                ['2. Total Booking mencakup semua status.'],
+                ['3. Lapangan terfavorit adalah yang paling sering dipesan.'],
+                ['4. User aktif adalah user yang memiliki minimal 1 booking (status apapun).']
+            ];
+
+            // Buat worksheet dan workbook
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            // Atur lebar kolom (opsional)
+            ws['!cols'] = [{wch:25}, {wch:20}];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Laporan_Statistik');
+
+            // Generate file dan download
+            XLSX.writeFile(wb, `Laporan_TeeTime_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.xlsx`);
+        }
+
+        // User info display (sama seperti users.html)
+        function displayUserInfo() {
+            const user = JSON.parse(localStorage.getItem('admin_user') || '{}');
+            const userNameEl = document.querySelector('#userInfo');
+            if (userNameEl && user.name) {
+                userNameEl.innerHTML = `
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white font-semibold">${user.name.charAt(0).toUpperCase()}</div>
+                        <div><p class="text-sm font-medium">${user.name}</p><p class="text-xs text-gray-500">${user.role || 'admin'}</p></div>
+                    </div>
+                `;
+            }
+            // mobile
+            const mobileInfo = document.getElementById('mobileUserInfo');
+            if (mobileInfo && user.name) {
+                mobileInfo.innerHTML = `
+                    <div class="w-9 h-9 bg-slate-100 rounded-full flex items-center justify-center"><i class="fas fa-user-circle text-slate-500"></i></div>
+                    <div class="flex-1"><p class="text-sm font-medium text-slate-700">${user.name}</p><p class="text-xs text-slate-400">Admin</p></div>
+                `;
+            }
+        }
+
+        // Event listeners
+        document.getElementById('logoutBtn')?.addEventListener('click', () => {
+            localStorage.removeItem('admin_token');
+            localStorage.removeItem('admin_user');
+            window.location.href = '/login';
+        });
+        document.getElementById('mobileLogoutBtn')?.addEventListener('click', () => {
+            localStorage.removeItem('admin_token');
+            localStorage.removeItem('admin_user');
+            window.location.href = '/login';
+        });
+        document.getElementById('refreshBtn')?.addEventListener('click', () => {
+            document.getElementById('loading').style.display = 'flex';
+            loadReportData();
+        });
+        document.getElementById('exportExcelBtn')?.addEventListener('click', () => {
+            exportToExcel();
+        });
+        document.getElementById('mobileMenuBtn')?.addEventListener('click', () => {
+            document.getElementById('mobileMenu')?.classList.remove('hidden');
+        });
+
+        // Inisialisasi
+        window.addEventListener('DOMContentLoaded', () => {
+            displayUserInfo();
+            loadReportData();
+        });
+    </script>
+</body>
+</html>

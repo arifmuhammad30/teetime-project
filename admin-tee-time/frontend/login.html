@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Admin | Tee Time Golf</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <base href="/">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap');
+        * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+        
+        body {
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+        }
+        
+        .login-card {
+            backdrop-filter: blur(2px);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .form-input {
+            @apply w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all;
+        }
+        
+        .btn-login {
+            @apply w-full bg-slate-900 text-white py-2.5 rounded-lg font-medium hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-900 transition;
+        }
+        
+        .error-toast {
+            animation: fadeSlide 0.3s ease-out;
+        }
+        
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+        <!-- Login Card -->
+        <div class="login-card bg-white rounded-2xl shadow-xl border border-white/20 overflow-hidden">
+            <!-- Header -->
+            <div class="px-8 pt-8 pb-6 text-center border-b border-slate-100">
+                <div class="w-14 h-14 bg-slate-900 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
+                    <i class="fas fa-golf-ball text-white text-2xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Tee Time</h1>
+                <p class="text-slate-500 text-sm mt-1">Admin Panel • Sistem Manajemen</p>
+            </div>
+
+            <!-- Form -->
+            <div class="px-8 py-6">
+                <form id="loginForm" class="space-y-5">
+                    <!-- Email -->
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-slate-700 mb-1">
+                            <i class="fas fa-envelope text-slate-400 text-xs mr-1"></i> Email
+                        </label>
+                        <input type="email" id="email" 
+                               class="form-input"
+                               placeholder="admin@example.com"
+                               required>
+                    </div>
+
+                    <!-- Password -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label for="password" class="block text-sm font-medium text-slate-700">
+                                <i class="fas fa-lock text-slate-400 text-xs mr-1"></i> Password
+                            </label>
+                            <button type="button" id="togglePassword" 
+                                    class="text-xs text-slate-500 hover:text-slate-700 transition">
+                                <i class="fas fa-eye"></i> Show
+                            </button>
+                        </div>
+                        <input type="password" id="password" 
+                               class="form-input"
+                               placeholder="••••••••"
+                               required>
+                    </div>
+
+                    <!-- Remember Me -->
+                    <div class="flex items-center">
+                        <input type="checkbox" id="remember" 
+                               class="h-4 w-4 text-slate-900 focus:ring-slate-500 border-slate-300 rounded">
+                        <label for="remember" class="ml-2 block text-sm text-slate-600">
+                            Ingat saya
+                        </label>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="loginButton" 
+                            class="btn-login flex items-center justify-center gap-2">
+                        <span id="buttonText">Masuk</span>
+                        <span id="buttonLoading" class="hidden">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </span>
+                    </button>
+
+                    <!-- Error Message -->
+                    <div id="errorMessage" class="hidden p-3 bg-rose-50 border border-rose-200 rounded-lg error-toast">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-exclamation-circle text-rose-500 text-sm"></i>
+                            <span id="errorText" class="text-rose-700 text-sm"></span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Footer -->
+            <div class="px-8 py-4 bg-slate-50 border-t border-slate-100 text-center">
+                <p class="text-xs text-slate-500">
+                    <i class="fas fa-shield-alt mr-1"></i> Hanya user dengan role <span class="font-medium text-slate-700">admin</span>
+                </p>
+                <p class="text-xs text-slate-400 mt-2">
+                    &copy; 2025 Tee Time Management System
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.getElementById('loginForm');
+            const loginButton = document.getElementById('loginButton');
+            const buttonText = document.getElementById('buttonText');
+            const buttonLoading = document.getElementById('buttonLoading');
+            const errorMessage = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            const togglePassword = document.getElementById('togglePassword');
+            const passwordInput = document.getElementById('password');
+
+            // Toggle password visibility
+            togglePassword.addEventListener('click', function() {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i> Show' : '<i class="fas fa-eye-slash"></i> Hide';
+            });
+
+            // Handle login form submission
+            loginForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const email = document.getElementById('email').value.trim();
+                const password = document.getElementById('password').value.trim();
+
+                // Validasi
+                if (!email || !password) {
+                    showError('Email dan password harus diisi');
+                    return;
+                }
+
+                // Tampilkan loading
+                buttonText.textContent = 'Memproses...';
+                buttonLoading.classList.remove('hidden');
+                loginButton.disabled = true;
+
+                try {
+                    // Login menggunakan Auth class
+                    const result = await window.Auth.login(email, password);
+                    
+                    if (result.success) {
+                        // Redirect ke dashboard setelah 1 detik
+                        setTimeout(() => {
+                            window.location.href = 'index.html';
+                        }, 1000);
+                    } else {
+                        showError(result.message);
+                    }
+                } catch (error) {
+                    showError('Terjadi kesalahan. Silakan coba lagi.');
+                    console.error('Login error:', error);
+                } finally {
+                    // Reset button state
+                    buttonText.textContent = 'Masuk';
+                    buttonLoading.classList.add('hidden');
+                    loginButton.disabled = false;
+                }
+            });
+
+            // Function to show error message
+            function showError(message) {
+                errorText.textContent = message;
+                errorMessage.classList.remove('hidden');
+                
+                // Auto hide error after 5 seconds
+                setTimeout(() => {
+                    errorMessage.classList.add('hidden');
+                }, 5000);
+            }
+
+            // Optional pre-fill for demo (disabled for production)
+            // document.getElementById('email').value = 'admin@teetime.com';
+            // document.getElementById('password').value = 'Admin123!';
+        });
+    </script>
+</body>
+</html>

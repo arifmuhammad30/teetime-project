@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instruksi Pembayaran - TeeTime</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <!-- Elegant Fonts: Inter + Playfair Display -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F9FAFB;
+            color: #111827;
+        }
+        
+        h1, h2, h3, .heading-serif {
+            font-family: 'Playfair Display', serif;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+        }
+        
+        .nav-link {
+            position: relative;
+            font-weight: 500;
+            transition: color 0.2s ease;
+            color: #1F2937;
+        }
+        
+        .nav-link:hover {
+            color: #000000;
+        }
+        
+        .card-elegant {
+            background: #FFFFFF;
+            border-radius: 1.5rem;
+            transition: all 0.3s cubic-bezier(0.2, 0, 0, 1);
+            border: 1px solid #E5E7EB;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02), 0 4px 12px rgba(0,0,0,0.02);
+        }
+        
+        .card-elegant:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.08);
+            border-color: #D1D5DB;
+        }
+        
+        .btn-dark {
+            background-color: #111827;
+            color: white;
+            padding: 0.75rem 1.75rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: 1px solid #111827;
+        }
+        
+        .btn-dark:hover {
+            background-color: #1F2937;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            color: #1F2937;
+            border: 1px solid #D1D5DB;
+            padding: 0.75rem 1.75rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-outline:hover {
+            background-color: #F9FAFB;
+            border-color: #9CA3AF;
+            transform: translateY(-1px);
+        }
+        
+        .badge-neutral {
+            background-color: #F3F4F6;
+            color: #1F2937;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.25rem 0.85rem;
+            border-radius: 2rem;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background-color: #111827;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin: 0 auto 10px;
+        }
+        
+        .bank-logo {
+            width: 60px;
+            height: 60px;
+            background-color: #1F2937;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+        }
+        
+        /* Profile dropdown - dengan notifikasi (diperlebar) */
+        .profile-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: #FFFFFF;
+            min-width: 320px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+            border-radius: 1rem;
+            overflow: hidden;
+            z-index: 1000;
+            border: 1px solid #EDF2F7;
+            margin-top: 0.5rem;
+        }
+        
+        .profile-menu.show {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Style notifikasi */
+        .notification-item {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .notification-item:hover {
+            background-color: #f9fafb;
+        }
+        .notification-item.unread {
+            background-color: #f0f9ff;
+            border-left: 3px solid #1e4a2f;
+        }
+        .notification-message {
+            font-size: 0.8rem;
+            color: #1f2937;
+            margin-bottom: 0.2rem;
+            line-height: 1.3;
+        }
+        .notification-time {
+            font-size: 0.65rem;
+            color: #9ca3af;
+        }
+        .notif-badge {
+            background-color: #ef4444;
+            color: white;
+            border-radius: 9999px;
+            padding: 0.1rem 0.5rem;
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-left: 0.5rem;
+        }
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 1rem;
+            background-color: #f9fafb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .notification-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .glow {
+            animation: glow 2s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from {
+                box-shadow: 0 0 5px rgba(0,0,0,0.1);
+            }
+            to {
+                box-shadow: 0 0 15px rgba(0,0,0,0.2);
+            }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F1F1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C1C1C1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navbar dengan notifikasi (sama persis dengan home-two.html) -->
+    <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100">
+        <div class="container mx-auto px-6 md:px-8">
+            <div class="flex justify-between items-center h-16 md:h-20">
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="leading-tight">
+                        <span class="text-xl md:text-2xl font-bold tracking-tight text-gray-900 heading-serif">TeeTime</span>
+                    </div>
+                </div>
+                
+                <!-- Menu Desktop -->
+                <div class="hidden md:flex items-center justify-center space-x-8">
+                    <a href="/home-two" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Beranda</a>
+                    <a href="/booking" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Booking</a>
+                    <a href="/galeri" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Galeri</a>
+                    <a href="/tentang" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Tentang</a>
+                </div>
+                    
+                    <!-- Profile Dropdown -->
+                    <div class="relative" id="profileContainer">
+                        <button id="profileButton" class="flex items-center space-x-3 hover:opacity-80 transition">
+                            <div class="text-right hidden md:block">
+                                <div id="userName" class="font-semibold text-gray-800 text-sm">Member</div>
+                                <div class="text-xs text-gray-500">Akun</div>
+                            </div>
+                            <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center border border-gray-300 relative">
+                                <i class="fas fa-user text-gray-600 text-sm"></i>
+                                <span id="notifBadgeNav" class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full px-1.5 py-0.5 hidden">0</span>
+                            </div>
+                        </button>
+                        
+                        <!-- Dropdown Menu dengan Notifikasi -->
+                        <div class="profile-menu" id="profileMenu" style="width: 340px;">
+                            <div class="px-5 py-4 border-b border-gray-100">
+                                <p class="text-xs text-gray-500">Login sebagai</p>
+                                <p class="font-semibold text-gray-900 truncate" id="dropdownEmail">user@email.com</p>
+                            </div>
+                            
+                            <div class="border-b border-gray-100">
+                                <div class="notification-header">
+                                    <div class="flex items-center gap-2">
+                                        <i class="far fa-bell text-gray-600"></i>
+                                        <span class="font-semibold text-sm text-gray-700">Notifikasi</span>
+                                        <span id="notifBadge" class="notif-badge hidden">0</span>
+                                    </div>
+                                    <button id="markAllReadBtn" class="text-xs text-gray-500 hover:text-gray-800 transition">
+                                        <i class="fas fa-check-double"></i> Baca semua
+                                    </button>
+                                </div>
+                                <div id="notificationList" class="notification-list">
+                                    <div class="text-center py-6 text-gray-400 text-sm">
+                                        <i class="far fa-bell-slash mb-1 block"></i>
+                                        Memuat notifikasi...
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <a href="/my-bookings" class="block px-5 py-3 text-gray-700 hover:bg-gray-50 transition-colors flex items-center space-x-3">
+                                <i class="fas fa-calendar-alt w-5 text-gray-500"></i>
+                                <span>History Booking</span>
+                            </a>
+                            <div class="border-t border-gray-100">
+                                <button id="logoutButton" class="w-full text-left px-5 py-3 text-red-600 hover:bg-red-50 transition-colors flex items-center space-x-3">
+                                    <i class="fas fa-sign-out-alt w-5"></i>
+                                    <span>Logout</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center gap-4">
+                    <button id="mobileMenuBtn" class="text-gray-800 focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile menu -->
+            <div id="mobileMenu" class="hidden md:hidden pb-4 flex flex-col space-y-3 bg-white border-t border-gray-100 mt-1">
+                <a href="/home-two" class="py-2 text-gray-700 hover:text-black font-medium">Beranda</a>
+                <a href="/booking" class="py-2 text-gray-700 hover:text-black font-medium">Booking</a>
+                <a href="/galeri" class="py-2 text-gray-700 hover:text-black font-medium">Galeri</a>
+                <a href="/tentang" class="py-2 text-gray-700 hover:text-black font-medium">Tentang</a>
+                <div class="pt-2 border-t border-gray-100 mt-1">
+                    <div class="flex items-center gap-2 py-2">
+                        <i class="fas fa-user-circle text-gray-600"></i>
+                        <span id="mobileUserName" class="text-gray-800 font-medium">Member</span>
+                    </div>
+                    <a href="/my-bookings" class="block py-2 text-gray-600 text-sm">History Booking</a>
+                    <button id="mobileLogout" class="block py-2 text-red-600 text-sm text-left">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content (tidak diubah) -->
+    <div class="container mx-auto px-6 md:px-8 py-10">
+        <div class="max-w-4xl mx-auto">
+            <!-- Header -->
+            <div class="text-center mb-10">
+                <h1 class="text-4xl font-bold text-gray-900 heading-serif mb-3">Instruksi Pembayaran</h1>
+                <p class="text-gray-500">Lakukan transfer sesuai instruksi di bawah ini untuk menyelesaikan booking Anda</p>
+            </div>
+            
+            <!-- Booking Info -->
+            <div class="card-elegant p-6 md:p-8 mb-8">
+                <div class="flex items-center mb-6">
+                    <div class="w-12 h-12 bg-gray-900 rounded-full flex items-center justify-center mr-4">
+                        <i class="fas fa-calendar-check text-white text-xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 heading-serif">Detail Booking</h2>
+                </div>
+                <div id="booking-detail" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Booking details will be loaded here -->
+                </div>
+            </div>
+            
+            <!-- Payment Instructions -->
+            <div class="card-elegant p-6 md:p-8 mb-8 glow">
+                <div class="flex items-center mb-6">
+                    <div class="w-12 h-12 bg-gray-900 rounded-full flex items-center justify-center mr-4">
+                        <i class="fas fa-money-bill-wave text-white text-xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 heading-serif">Instruksi Transfer</h2>
+                </div>
+                
+                <!-- Warning Box -->
+                <div class="p-4 bg-gray-50 border border-gray-200 rounded-xl mb-6">
+                    <div class="flex items-start">
+                        <div class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+                            <i class="fas fa-exclamation-triangle text-white"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-gray-800 text-lg mb-2">Penting!</p>
+                            <p class="text-gray-600">Harap transfer sesuai nominal di bawah ini. Gunakan <strong class="bg-gray-200 px-1 rounded">Kode Booking</strong> sebagai keterangan transfer agar pembayaran dapat diverifikasi dengan benar.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Bank Information -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <!-- Bank Details -->
+                    <div class="p-5 bg-gray-50 rounded-xl border border-gray-200">
+                        <div class="flex items-center mb-4">
+                            <div class="bank-logo">BCA</div>
+                            <div class="ml-4">
+                                <h3 class="text-xl font-bold text-gray-800">Bank BCA</h3>
+                                <p class="text-gray-500 text-sm">Transfer ke rekening berikut:</p>
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <div>
+                                <p class="text-xs text-gray-500 uppercase">Nomor Rekening</p>
+                                <p class="text-xl font-bold text-gray-800 font-mono tracking-wider">8871 1236 6900</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-500 uppercase">Atas Nama</p>
+                                <p class="text-base font-medium text-gray-800">TEETIME GOLF</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Payment Amount -->
+                    <div class="p-5 bg-gray-50 rounded-xl border border-gray-200 pulse">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-coins mr-2 text-gray-600"></i> Nominal Transfer
+                        </h3>
+                        <div class="text-center">
+                            <p class="text-sm text-gray-500 mb-2">Total yang harus dibayar:</p>
+                            <p id="payment-amount" class="text-5xl font-bold text-gray-800 mb-4">Rp 0</p>
+                            <div class="p-4 bg-white rounded-lg border border-gray-200">
+                                <p class="text-sm text-gray-500">Kode Booking:</p>
+                                <p id="kode-booking" class="text-lg font-bold text-gray-800 font-mono tracking-wider">TT-2024-001</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Transfer Steps -->
+                <div class="border-t pt-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">Cara Transfer:</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="text-center p-4 border border-gray-200 rounded-xl bg-white">
+                            <div class="step-number">1</div>
+                            <p class="font-medium text-gray-800">Transfer sesuai nominal</p>
+                            <p class="text-sm text-gray-500">Ke rekening BCA di atas</p>
+                        </div>
+                        <div class="text-center p-4 border border-gray-200 rounded-xl bg-white">
+                            <div class="step-number">2</div>
+                            <p class="font-medium text-gray-800">Siapkan gambar bukti transfer</p>
+                            <p class="text-sm text-gray-500">Sebagai keterangan transfer</p>
+                        </div>
+                        <div class="text-center p-4 border border-gray-200 rounded-xl bg-white">
+                            <div class="step-number">3</div>
+                            <p class="font-medium text-gray-800">Konfirmasi di bawah</p>
+                            <p class="text-sm text-gray-500">Setelah transfer selesai</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Payment Confirmation -->
+            <div class="card-elegant p-6 md:p-8">
+                <div class="flex items-center mb-6">
+                    <div class="w-12 h-12 bg-gray-900 rounded-full flex items-center justify-center mr-4">
+                        <i class="fas fa-check-circle text-white text-xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 heading-serif">Konfirmasi Pembayaran</h2>
+                </div>
+                
+                <!-- Status Info -->
+                <div id="status-info" class="hidden mb-6"></div>
+                
+                <!-- Already Paid Button -->
+                <div id="already-paid-section" class="mb-6">
+                    <p class="text-gray-600 mb-4">Setelah melakukan transfer, klik tombol di bawah ini untuk mengkonfirmasi pembayaran:</p>
+                    <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
+                        <button id="confirmPaymentBtn" class="btn-dark">
+                            <i class="fas fa-check-circle mr-3"></i>Saya Sudah Transfer
+                        </button>
+                        <a href="/my-bookings" class="btn-outline">
+                            <i class="fas fa-history mr-3"></i>Lihat Riwayat
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Upload Bukti -->
+                <div id="upload-section" class="mt-8 p-6 bg-gray-50 rounded-xl border border-gray-200 hidden">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-file-upload mr-2 text-gray-600"></i> Upload Bukti Transfer (WAJIB)
+                    </h3>
+                    <div class="flex flex-col md:flex-row md:items-center space-y-4 md:space-y-0 md:space-x-4">
+                        <input type="file" id="bukti-transfer" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-gray-400 focus:border-transparent outline-none" accept="image/jpeg,image/jpg">
+                        <button id="uploadBtn" class="btn-dark whitespace-nowrap">
+                            <i class="fas fa-upload mr-2"></i>Upload Bukti
+                        </button>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">* Hanya file JPG/JPEG yang diperbolehkan</p>
+                </div>
+                
+                <!-- Success Message -->
+                <div id="success-message" class="hidden p-6 bg-green-50 border border-green-200 rounded-xl mt-6">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-green-700 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                            <i class="fas fa-check-circle text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-green-800 text-lg mb-1">Pembayaran berhasil dikonfirmasi!</p>
+                            <p class="text-green-700">Status pembayaran Anda sekarang: <strong class="bg-green-100 px-2 py-1 rounded">Menunggu Verifikasi</strong>. Admin akan memverifikasi pembayaran Anda dalam 1x24 jam.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-100 py-10 mt-12">
+        <div class="container mx-auto px-6 md:px-8 text-center">
+            <p class="text-lg font-bold text-gray-800 heading-serif">TeeTime Golf Booking</p>
+            <p class="text-gray-400 text-sm mt-1">© 2025 TeeTime. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript (logika pembayaran + notifikasi + validasi file JPG) -->
+    <script>
+        // ==================== HELPER (SweetAlert) ====================
+        function showSweetAlert(icon, title, text, confirmButtonText = 'OK') {
+            return Swal.fire({
+                icon: icon,
+                title: title,
+                text: text,
+                confirmButtonText: confirmButtonText,
+                confirmButtonColor: '#111827',
+                background: '#fff',
+                color: '#333',
+                backdrop: 'rgba(0,0,0,0.5)',
+                timerProgressBar: icon === 'success',
+                showClass: { popup: 'animate__animated animate__fadeInDown' },
+                hideClass: { popup: 'animate__animated animate__fadeOutUp' }
+            });
+        }
+
+        function showConfirmDialog(title, text, confirmButtonText = 'Ya', cancelButtonText = 'Batal') {
+            return Swal.fire({
+                title: title,
+                text: text,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#111827',
+                cancelButtonColor: '#d33',
+                confirmButtonText: confirmButtonText,
+                cancelButtonText: cancelButtonText,
+                background: '#fff',
+                color: '#333',
+                backdrop: 'rgba(0,0,0,0.5)',
+                showClass: { popup: 'animate__animated animate__fadeInDown' }
+            });
+        }
+
+        function showLoadingAlert(title = 'Memproses...') {
+            Swal.fire({
+                title: title,
+                allowOutsideClick: false,
+                showConfirmButton: false,
+                willOpen: () => { Swal.showLoading(); },
+                background: '#fff',
+                color: '#333',
+                backdrop: 'rgba(0,0,0,0.5)'
+            });
+        }
+
+        function showSuccessAlert(title, text, timer = 2000) {
+            Swal.fire({
+                icon: 'success',
+                title: title,
+                text: text,
+                timer: timer,
+                showConfirmButton: false,
+                background: '#fff',
+                color: '#333',
+                backdrop: 'rgba(0,0,0,0.5)',
+                showClass: { popup: 'animate__animated animate__fadeInDown' },
+                hideClass: { popup: 'animate__animated animate__fadeOutUp' }
+            });
+        }
+
+        // ==================== VARIABEL GLOBAL ====================
+        let currentBookingId = null;
+        let notificationInterval = null;
+
+        // ==================== NOTIFIKASI (sama persis dengan home-two.html) ====================
+        async function loadNotifications() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            try {
+                const response = await fetch('/api/notifications', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    renderNotifications(data.data, data.unreadCount);
+                }
+            } catch (error) {
+                console.error('Error fetching notifications:', error);
+            }
+        }
+
+        function renderNotifications(notifications, unreadCount) {
+            const container = document.getElementById('notificationList');
+            const badge = document.getElementById('notifBadge');
+            const navBadge = document.getElementById('notifBadgeNav');
+            
+            if (unreadCount > 0) {
+                if (badge) { badge.textContent = unreadCount; badge.classList.remove('hidden'); }
+                if (navBadge) { navBadge.textContent = unreadCount > 9 ? '9+' : unreadCount; navBadge.classList.remove('hidden'); }
+            } else {
+                if (badge) badge.classList.add('hidden');
+                if (navBadge) navBadge.classList.add('hidden');
+            }
+            
+            if (!container) return;
+            if (!notifications || notifications.length === 0) {
+                container.innerHTML = '<div class="text-center py-6 text-gray-400 text-sm"><i class="far fa-bell-slash mb-1 block"></i>Belum ada notifikasi</div>';
+                return;
+            }
+            
+            let html = '';
+            notifications.slice(0, 5).forEach(notif => {
+                const isUnread = !notif.is_read;
+                const timeAgo = formatTimeAgo(notif.created_at);
+                html += `
+                    <div class="notification-item ${isUnread ? 'unread' : ''}" data-id="${notif.id}" data-booking-id="${notif.booking_id}">
+                        <div class="notification-message">${escapeHtml(notif.message)}</div>
+                        <div class="notification-time">${timeAgo}</div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+            
+            document.querySelectorAll('.notification-item').forEach(el => {
+                el.addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    const id = el.dataset.id;
+                    const bookingId = el.dataset.bookingId;
+                    const isRead = !el.classList.contains('unread');
+                    if (!isRead) {
+                        await fetch(`/api/notifications/${id}/read`, {
+                            method: 'PUT',
+                            headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                        });
+                        loadNotifications();
+                    }
+                    window.location.href = `/my-bookings?highlight=${bookingId}`;
+                });
+            });
+        }
+
+        function formatTimeAgo(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffMins = Math.floor((now - date) / 60000);
+            if (diffMins < 1) return 'Baru saja';
+            if (diffMins < 60) return `${diffMins} menit lalu`;
+            if (diffMins < 1440) return `${Math.floor(diffMins / 60)} jam lalu`;
+            return `${Math.floor(diffMins / 1440)} hari lalu`;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+
+        function startNotificationPolling() {
+            if (notificationInterval) clearInterval(notificationInterval);
+            loadNotifications();
+            notificationInterval = setInterval(loadNotifications, 30000);
+        }
+
+        function stopNotificationPolling() {
+            if (notificationInterval) {
+                clearInterval(notificationInterval);
+                notificationInterval = null;
+            }
+        }
+
+        // ==================== LOGIKA PEMBAYARAN (tidak diubah) ====================
+        async function loadBookingData(kodeBooking) {
+            const token = localStorage.getItem('token');
+            try {
+                const response = await fetch(`/api/bookings/kode/${kodeBooking}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.status === 401) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                    showSweetAlert('warning', 'Sesi Berakhir', 'Silakan login kembali.')
+                        .then(() => { window.location.href = '/login'; });
+                    return;
+                }
+                if (!response.ok) throw new Error('Gagal memuat data booking');
+                const data = await response.json();
+                if (data.success && data.data) {
+                    currentBookingId = data.data.id;
+                    updateBookingDetails(data.data);
+                    checkPaymentStatus(data.data);
+                } else {
+                    throw new Error(data.message || 'Gagal memuat data booking');
+                }
+            } catch (error) {
+                showSweetAlert('error', 'Gagal Memuat Data', error.message)
+                    .then(() => { window.location.href = '/booking'; });
+            }
+        }
+
+        function updateBookingDetails(booking) {
+            let hargaPerJam = parseFloat(booking.harga_per_jam) || 0;
+            let durasi = 0;
+            if (booking.jam_mulai && booking.jam_selesai) {
+                const [startHour, startMinute] = booking.jam_mulai.split(':').map(Number);
+                const [endHour, endMinute] = booking.jam_selesai.split(':').map(Number);
+                durasi = (endHour + endMinute/60) - (startHour + startMinute/60);
+            }
+            let totalHarga = hargaPerJam * durasi;
+            const formattedHargaPerJam = new Intl.NumberFormat('id-ID').format(hargaPerJam);
+            const formattedTotalHarga = new Intl.NumberFormat('id-ID').format(totalHarga);
+            const formattedDurasi = durasi.toFixed(1);
+            let formattedDate = booking.tanggal;
+            try {
+                const dateObj = new Date(booking.tanggal);
+                formattedDate = dateObj.toLocaleDateString('id-ID', {
+                    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+                });
+            } catch(e) {}
+            document.getElementById('booking-detail').innerHTML = `
+                <div class="p-4 bg-gray-50 rounded-xl border border-gray-200">
+                    <p class="text-xs text-gray-500 uppercase mb-1">Kode Booking</p>
+                    <p class="text-lg font-bold text-gray-800 font-mono">${booking.kode_booking || 'N/A'}</p>
+                </div>
+                <div class="p-4 bg-gray-50 rounded-xl border border-gray-200">
+                    <p class="text-xs text-gray-500 uppercase mb-1">Status Booking</p>
+                    <p class="font-bold text-lg ${getStatusColor(booking.status_booking)}">${formatStatus(booking.status_booking)}</p>
+                </div>
+                <div class="p-4 bg-gray-50 rounded-xl border border-gray-200">
+                    <p class="text-xs text-gray-500 uppercase mb-1">Lapangan</p>
+                    <p class="text-lg font-medium text-gray-800">${booking.nama_lapangan || 'Tidak diketahui'}</p>
+                    <p class="text-sm text-gray-500 mt-1">Rp ${formattedHargaPerJam} / jam</p>
+                </div>
+                <div class="p-4 bg-gray-50 rounded-xl border border-gray-200">
+                    <p class="text-xs text-gray-500 uppercase mb-1">Tanggal & Jam</p>
+                    <p class="text-lg font-medium text-gray-800">${formattedDate}</p>
+                    <p class="text-sm text-gray-500">${booking.jam_mulai || '00:00'} - ${booking.jam_selesai || '00:00'}</p>
+                    <p class="text-sm text-gray-500 mt-1">Durasi: ${formattedDurasi} jam</p>
+                </div>
+                <div class="p-4 bg-gray-50 rounded-xl border border-gray-200">
+                    <p class="text-xs text-gray-500 uppercase mb-1">Status Pembayaran</p>
+                    <p class="font-bold text-lg ${getStatusColor(booking.status_pembayaran)}">${formatStatus(booking.status_pembayaran)}</p>
+                </div>
+                <div class="p-4 bg-gray-50 rounded-xl border border-gray-200">
+                    <p class="text-xs text-gray-500 uppercase mb-1">Total Pembayaran</p>
+                    <p class="text-2xl font-bold text-gray-800">Rp ${formattedTotalHarga}</p>
+                </div>
+            `;
+            document.getElementById('payment-amount').textContent = `Rp ${formattedTotalHarga}`;
+            document.getElementById('kode-booking').textContent = booking.kode_booking || 'N/A';
+        }
+
+        function checkPaymentStatus(booking) {
+            const statusInfo = document.getElementById('status-info');
+            const alreadyPaidSection = document.getElementById('already-paid-section');
+            const uploadSection = document.getElementById('upload-section');
+            if (booking.status_pembayaran === 'menunggu_verifikasi') {
+                alreadyPaidSection.classList.add('hidden');
+                statusInfo.classList.remove('hidden');
+                statusInfo.className = 'p-5 bg-yellow-50 border border-yellow-200 rounded-xl mb-6';
+                statusInfo.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-yellow-600 rounded-full flex items-center justify-center mr-4">
+                            <i class="fas fa-clock text-white"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-yellow-800 text-lg">Pembayaran sedang diverifikasi</p>
+                            <p class="text-yellow-700">Status: Menunggu Verifikasi. Admin akan memverifikasi dalam 1x24 jam.</p>
+                        </div>
+                    </div>
+                `;
+                uploadSection.classList.remove('hidden');
+            } else if (booking.status_pembayaran === 'lunas') {
+                alreadyPaidSection.classList.add('hidden');
+                statusInfo.classList.remove('hidden');
+                statusInfo.className = 'p-5 bg-green-50 border border-green-200 rounded-xl mb-6';
+                statusInfo.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-green-700 rounded-full flex items-center justify-center mr-4">
+                            <i class="fas fa-check-circle text-white"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-green-800 text-lg">Pembayaran LUNAS</p>
+                            <p class="text-green-700">Booking Anda sudah aktif.</p>
+                        </div>
+                    </div>
+                `;
+                uploadSection.classList.add('hidden');
+            } else if (booking.status_pembayaran === 'ditolak') {
+                alreadyPaidSection.classList.add('hidden');
+                statusInfo.classList.remove('hidden');
+                statusInfo.className = 'p-5 bg-red-50 border border-red-200 rounded-xl mb-6';
+                statusInfo.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center mr-4">
+                            <i class="fas fa-times-circle text-white"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-red-800 text-lg">Pembayaran ditolak</p>
+                            <p class="text-red-700">Silakan hubungi customer service.</p>
+                        </div>
+                    </div>
+                `;
+                uploadSection.classList.add('hidden');
+            }
+        }
+
+        async function confirmPayment() {
+            const kodeBooking = document.getElementById('kode-booking').textContent;
+            const button = document.getElementById('confirmPaymentBtn');
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Memproses...';
+            button.disabled = true;
+            showLoadingAlert('Mengkonfirmasi pembayaran...');
+            try {
+                const token = localStorage.getItem('token');
+                const bookingRes = await fetch(`/api/bookings/kode/${kodeBooking}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const bookingData = await bookingRes.json();
+                if (bookingData.success) {
+                    const bookingId = bookingData.data.id;
+                    const paymentRes = await fetch(`/api/bookings/${bookingId}/confirm-payment`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({})
+                    });
+                    const paymentData = await paymentRes.json();
+                    Swal.close();
+                    if (paymentData.success) {
+                        showSuccessAlert('Berhasil!', 'Silakan upload bukti transfer', 2000);
+                        document.getElementById('already-paid-section').classList.add('hidden');
+                        document.getElementById('success-message').classList.remove('hidden');
+                        document.getElementById('upload-section').classList.remove('hidden');
+                        setTimeout(() => location.reload(), 2500);
+                    } else {
+                        throw new Error(paymentData.message);
+                    }
+                }
+            } catch (error) {
+                Swal.close();
+                showSweetAlert('error', 'Gagal', error.message);
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        }
+
+        // ========== FUNGSI UPLOAD DENGAN VALIDASI HANYA JPG/JPEG ==========
+        async function uploadBuktiTransfer(file) {
+            // Validasi tipe file: hanya JPG/JPEG
+            const allowedTypes = ['image/jpeg', 'image/jpg'];
+            const fileType = file.type;
+            if (!allowedTypes.includes(fileType)) {
+                showSweetAlert('error', 'Format Tidak Didukung', 'Hanya file JPG/JPEG yang diperbolehkan untuk bukti pembayaran.');
+                return;
+            }
+            
+            // Validasi ekstensi file (opsional, untuk keamanan tambahan)
+            const fileName = file.name;
+            const fileExt = fileName.split('.').pop().toLowerCase();
+            if (fileExt !== 'jpg' && fileExt !== 'jpeg') {
+                showSweetAlert('error', 'Format Tidak Didukung', 'Hanya file dengan ekstensi .jpg atau .jpeg yang diperbolehkan.');
+                return;
+            }
+
+            if (!currentBookingId) {
+                showSweetAlert('error', 'Error', 'ID booking tidak ditemukan. Refresh halaman.');
+                return;
+            }
+            
+            const button = document.getElementById('uploadBtn');
+            const originalText = button.innerHTML;
+            const fileInput = document.getElementById('bukti-transfer');
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Mengupload...';
+            button.disabled = true;
+            showLoadingAlert('Mengupload bukti transfer...');
+            try {
+                const token = localStorage.getItem('token');
+                const formData = new FormData();
+                formData.append('bukti_pembayaran', file);
+                const response = await fetch(`/api/bookings/${currentBookingId}/upload-bukti`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+                const data = await response.json();
+                Swal.close();
+                if (data.success) {
+                    showSuccessAlert('Berhasil!', 'Bukti transfer terupload. Menunggu verifikasi admin.', 2000);
+                    button.innerHTML = '<i class="fas fa-check mr-2"></i>Berhasil diupload';
+                    button.classList.add('bg-green-700', 'opacity-75', 'cursor-not-allowed');
+                    fileInput.disabled = true;
+                    setTimeout(() => location.reload(), 2500);
+                } else {
+                    throw new Error(data.message || 'Gagal upload');
+                }
+            } catch (error) {
+                Swal.close();
+                showSweetAlert('error', 'Kesalahan', error.message);
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        }
+
+        function getStatusColor(status) {
+            const map = {
+                'pending': 'text-yellow-600',
+                'belum_bayar': 'text-yellow-600',
+                'menunggu_verifikasi': 'text-yellow-600',
+                'lunas': 'text-green-600',
+                'ditolak': 'text-red-600'
+            };
+            return map[status] || 'text-gray-600';
+        }
+
+        function formatStatus(status) {
+            const map = {
+                'pending': 'Menunggu',
+                'belum_bayar': 'Belum Bayar',
+                'menunggu_verifikasi': 'Menunggu Verifikasi',
+                'lunas': 'Lunas',
+                'ditolak': 'Ditolak'
+            };
+            return map[status] || status;
+        }
+
+        function setupProfileDropdown() {
+            const profileButton = document.getElementById('profileButton');
+            const profileMenu = document.getElementById('profileMenu');
+            const profileContainer = document.getElementById('profileContainer');
+            if (profileButton) {
+                profileButton.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    profileMenu.classList.toggle('show');
+                    if (profileMenu.classList.contains('show')) {
+                        loadNotifications();
+                    }
+                });
+            }
+            document.addEventListener('click', function(e) {
+                if (profileContainer && !profileContainer.contains(e.target)) {
+                    profileMenu.classList.remove('show');
+                }
+            });
+            const markAllReadBtn = document.getElementById('markAllReadBtn');
+            if (markAllReadBtn) {
+                markAllReadBtn.addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    const token = localStorage.getItem('token');
+                    if (token) {
+                        await fetch('/api/notifications/read-all', {
+                            method: 'PUT',
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+                        loadNotifications();
+                    }
+                });
+            }
+            const logoutHandler = () => {
+                stopNotificationPolling();
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/';
+            };
+            const logoutButton = document.getElementById('logoutButton');
+            const mobileLogout = document.getElementById('mobileLogout');
+            if (logoutButton) logoutButton.addEventListener('click', logoutHandler);
+            if (mobileLogout) mobileLogout.addEventListener('click', logoutHandler);
+        }
+
+        // ==================== DOMContentLoaded ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Cek login
+            const token = localStorage.getItem('token');
+            if (!token) {
+                showSweetAlert('warning', 'Perhatian', 'Silakan login terlebih dahulu!')
+                    .then(() => { window.location.href = '/login'; });
+                return;
+            }
+            
+            // Load user data
+            const userData = localStorage.getItem('user');
+            if (userData) {
+                const user = JSON.parse(userData);
+                const firstName = user.name.split(' ')[0];
+                document.getElementById('userName').textContent = firstName;
+                document.getElementById('dropdownEmail').textContent = user.email;
+                const mobileUserName = document.getElementById('mobileUserName');
+                if (mobileUserName) mobileUserName.textContent = firstName;
+            }
+            
+            // Get kode booking from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const kodeBooking = urlParams.get('kode');
+            if (!kodeBooking) {
+                showSweetAlert('error', 'Kesalahan', 'Kode booking tidak ditemukan!')
+                    .then(() => { window.location.href = '/booking'; });
+                return;
+            }
+            
+            // Load booking data
+            loadBookingData(kodeBooking);
+            
+            // Setup event listeners
+            document.getElementById('confirmPaymentBtn').addEventListener('click', async function() {
+                const result = await showConfirmDialog(
+                    'Konfirmasi Pembayaran',
+                    'Apakah Anda sudah melakukan transfer?',
+                    'Ya, Sudah Transfer',
+                    'Belum'
+                );
+                if (result.isConfirmed) confirmPayment();
+            });
+            
+            // Validasi file sebelum upload (tambahan di event listener)
+            document.getElementById('uploadBtn').addEventListener('click', function() {
+                const fileInput = document.getElementById('bukti-transfer');
+                if (fileInput.files.length > 0) {
+                    const file = fileInput.files[0];
+                    // Validasi tipe file
+                    const allowedTypes = ['image/jpeg', 'image/jpg'];
+                    const fileType = file.type;
+                    if (!allowedTypes.includes(fileType)) {
+                        showSweetAlert('error', 'Format Tidak Didukung', 'Hanya file JPG/JPEG yang diperbolehkan untuk bukti pembayaran.');
+                        fileInput.value = ''; // reset input
+                        return;
+                    }
+                    const fileName = file.name;
+                    const fileExt = fileName.split('.').pop().toLowerCase();
+                    if (fileExt !== 'jpg' && fileExt !== 'jpeg') {
+                        showSweetAlert('error', 'Format Tidak Didukung', 'Hanya file dengan ekstensi .jpg atau .jpeg yang diperbolehkan.');
+                        fileInput.value = '';
+                        return;
+                    }
+                    uploadBuktiTransfer(file);
+                } else {
+                    showSweetAlert('warning', 'Peringatan', 'Pilih file bukti transfer terlebih dahulu');
+                }
+            });
+            
+            // Setup profile & notifikasi
+            setupProfileDropdown();
+            if (userData) {
+                startNotificationPolling();
+            }
+            
+            // Mobile menu toggle
+            const mobileBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            if (mobileBtn && mobileMenu) {
+                mobileBtn.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('hidden');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

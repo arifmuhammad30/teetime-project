@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Detail Lapangan - TeeTime</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Elegant Font: Inter + Playfair Display -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: #F9FAFB; color: #111827; scroll-behavior: smooth; }
+        h1, h2, h3, .heading-serif { font-family: 'Playfair Display', serif; font-weight: 500; letter-spacing: -0.02em; }
+        .nav-link { position: relative; font-weight: 500; transition: color 0.2s ease; color: #1F2937; }
+        .nav-link:hover { color: #000000; }
+        .card-elegant { background: #FFFFFF; border-radius: 1.5rem; transition: all 0.3s cubic-bezier(0.2, 0, 0, 1); border: 1px solid #E5E7EB; box-shadow: 0 1px 2px rgba(0,0,0,0.02), 0 4px 12px rgba(0,0,0,0.02); }
+        .card-elegant:hover { transform: translateY(-4px); box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.08); border-color: #D1D5DB; }
+        .btn-dark { background-color: #111827; color: white; padding: 0.75rem 1.75rem; border-radius: 2rem; font-weight: 500; font-size: 0.95rem; transition: all 0.25s ease; display: inline-flex; align-items: center; gap: 0.5rem; border: 1px solid #111827; }
+        .btn-dark:hover { background-color: #1F2937; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+        .badge-neutral { background-color: #F3F4F6; color: #1F2937; font-size: 0.7rem; font-weight: 600; padding: 0.25rem 0.85rem; border-radius: 2rem; }
+        .feature-icon-box { width: 2.8rem; height: 2.8rem; background-color: #F9FAFB; border-radius: 1rem; display: flex; align-items: center; justify-content: center; color: #111827; font-size: 1.2rem; border: 1px solid #EEF2F6; }
+        .separator-light { background-color: #E5E7EB; height: 1px; width: 100%; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #F1F1F1; }
+        ::-webkit-scrollbar-thumb { background: #C1C1C1; border-radius: 10px; }
+        /* Profile dropdown dengan notifikasi */
+        .profile-menu { display: none; position: absolute; right: 0; top: 100%; background: #FFFFFF; min-width: 320px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02); border-radius: 1rem; overflow: hidden; z-index: 1000; border: 1px solid #EDF2F7; margin-top: 0.5rem; }
+        .profile-menu.show { display: block; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+        /* Style notifikasi */
+        .notification-item { padding: 0.75rem 1rem; border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.2s; }
+        .notification-item:hover { background-color: #f9fafb; }
+        .notification-item.unread { background-color: #f0f9ff; border-left: 3px solid #1e4a2f; }
+        .notification-message { font-size: 0.8rem; color: #1f2937; margin-bottom: 0.2rem; line-height: 1.3; }
+        .notification-time { font-size: 0.65rem; color: #9ca3af; }
+        .notif-badge { background-color: #ef4444; color: white; border-radius: 9999px; padding: 0.1rem 0.5rem; font-size: 0.7rem; font-weight: bold; margin-left: 0.5rem; }
+        .notification-header { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 1rem; background-color: #f9fafb; border-bottom: 1px solid #e5e7eb; }
+        .notification-list { max-height: 300px; overflow-y: auto; }
+        .loader { border-top-color: #111827; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .review-card { border-left: 3px solid #E5E7EB; padding-left: 1rem; margin-bottom: 1rem; }
+        .review-card:hover { border-left-color: #111827; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navbar dengan notifikasi (sama persis dengan home-two.html) -->
+    <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100">
+        <div class="container mx-auto px-6 md:px-8">
+            <div class="flex justify-between items-center h-16 md:h-20">
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="leading-tight">
+                        <span class="text-xl md:text-2xl font-bold tracking-tight text-gray-900 heading-serif">TeeTime</span>
+                    </div>
+                </div>
+                
+                <!-- Menu Desktop -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="/home-two" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Beranda</a>
+                    <a href="/booking" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Booking</a>
+                    <a href="/galeri" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Galeri</a>
+                    <a href="/tentang" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Tentang</a>
+                </div>
+                    
+                    <!-- Profile Dropdown -->
+                    <div class="relative" id="profileContainer">
+                        <button id="profileButton" class="flex items-center space-x-3 hover:opacity-80 transition">
+                            <div class="text-right hidden md:block">
+                                <div id="userName" class="font-semibold text-gray-800 text-sm">Member</div>
+                                <div class="text-xs text-gray-500">Akun</div>
+                            </div>
+                            <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center border border-gray-300 relative">
+                                <i class="fas fa-user text-gray-600 text-sm"></i>
+                                <span id="notifBadgeNav" class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full px-1.5 py-0.5 hidden">0</span>
+                            </div>
+                        </button>
+                        
+                        <!-- Dropdown Menu dengan Notifikasi -->
+                        <div class="profile-menu" id="profileMenu" style="width: 340px;">
+                            <div class="px-5 py-4 border-b border-gray-100">
+                                <p class="text-xs text-gray-500">Login sebagai</p>
+                                <p class="font-semibold text-gray-900 truncate" id="dropdownEmail">user@email.com</p>
+                            </div>
+                            
+                            <div class="border-b border-gray-100">
+                                <div class="notification-header">
+                                    <div class="flex items-center gap-2">
+                                        <i class="far fa-bell text-gray-600"></i>
+                                        <span class="font-semibold text-sm text-gray-700">Notifikasi</span>
+                                        <span id="notifBadge" class="notif-badge hidden">0</span>
+                                    </div>
+                                    <button id="markAllReadBtn" class="text-xs text-gray-500 hover:text-gray-800 transition">
+                                        <i class="fas fa-check-double"></i> Baca semua
+                                    </button>
+                                </div>
+                                <div id="notificationList" class="notification-list">
+                                    <div class="text-center py-6 text-gray-400 text-sm">
+                                        <i class="far fa-bell-slash mb-1 block"></i>
+                                        Memuat notifikasi...
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <a href="/my-bookings" class="block px-5 py-3 text-gray-700 hover:bg-gray-50 transition-colors flex items-center space-x-3">
+                                <i class="fas fa-calendar-alt w-5 text-gray-500"></i>
+                                <span>History Booking</span>
+                            </a>
+                            <div class="border-t border-gray-100">
+                                <button id="logoutButton" class="w-full text-left px-5 py-3 text-red-600 hover:bg-red-50 transition-colors flex items-center space-x-3">
+                                    <i class="fas fa-sign-out-alt w-5"></i>
+                                    <span>Logout</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center gap-4">
+                    <button id="mobileMenuBtn" class="text-gray-800 focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile menu -->
+            <div id="mobileMenu" class="hidden md:hidden pb-4 flex flex-col space-y-3 bg-white border-t border-gray-100 mt-1">
+                <a href="/home-two" class="py-2 text-gray-700 hover:text-black font-medium">Beranda</a>
+                <a href="/booking" class="py-2 text-gray-700 hover:text-black font-medium">Booking</a>
+                <a href="/galeri" class="py-2 text-gray-700 hover:text-black font-medium">Galeri</a>
+                <a href="/tentang" class="py-2 text-gray-700 hover:text-black font-medium">Tentang</a>
+                <div class="pt-2 border-t border-gray-100 mt-1">
+                    <div class="flex items-center gap-2 py-2">
+                        <i class="fas fa-user-circle text-gray-600"></i>
+                        <span id="mobileUserName" class="text-gray-800 font-medium">Member</span>
+                    </div>
+                    <a href="/my-bookings" class="block py-2 text-gray-600 text-sm">History Booking</a>
+                    <button id="mobileLogout" class="block py-2 text-red-600 text-sm text-left">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content (detail lapangan) - tidak diubah -->
+    <div class="container mx-auto px-6 md:px-8 py-10">
+        <!-- Loading -->
+        <div id="loading" class="text-center py-20">
+            <div class="inline-block w-12 h-12 border-4 border-gray-200 border-t-gray-900 rounded-full loader"></div>
+            <p class="mt-4 text-gray-600">Memuat data lapangan...</p>
+        </div>
+
+        <!-- Error -->
+        <div id="error" class="hidden text-center py-20">
+            <div class="bg-red-50 border border-red-200 rounded-lg p-8 max-w-md mx-auto">
+                <i class="fas fa-exclamation-triangle text-red-500 text-4xl mb-4"></i>
+                <p id="error-message" class="text-red-700 font-medium">Terjadi kesalahan</p>
+                <button onclick="location.reload()" class="mt-6 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition"><i class="fas fa-redo mr-2"></i>Coba Lagi</button>
+                <div class="mt-4"><a href="/home-two" class="text-gray-600 hover:text-gray-900">← Kembali ke Beranda</a></div>
+            </div>
+        </div>
+
+        <!-- Detail Konten -->
+        <div id="detail" class="hidden">
+            <!-- Breadcrumb -->
+            <div class="flex items-center text-sm text-gray-500 mb-6">
+                <a href="/home-two" class="hover:text-gray-700">Beranda</a>
+                <i class="fas fa-chevron-right mx-2 text-xs"></i>
+                <span id="breadcrumb-name" class="text-gray-800 font-medium">...</span>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Kiri: Detail Utama & Galeri -->
+                <div class="lg:col-span-2 space-y-8">
+                    <!-- Main Card -->
+                    <div class="card-elegant overflow-hidden">
+                        <div class="relative h-80 md:h-96 bg-gray-100">
+                            <img id="gambar-detail" src="" alt="" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                            <h1 id="nama-lapangan" class="absolute bottom-6 left-6 text-3xl md:text-4xl font-bold text-white drop-shadow-lg"></h1>
+                            <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm rounded-full px-3 py-1 text-sm font-semibold text-gray-800"><i class="fas fa-star text-yellow-500 mr-1"></i> 4.8/5</div>
+                        </div>
+                        <div class="p-6 md:p-8">
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                                <div><p class="text-gray-500 text-xs uppercase">Jenis</p><p id="jenis" class="text-base font-semibold text-gray-800"></p></div>
+                                <div><p class="text-gray-500 text-xs uppercase">Harga/jam</p><p id="harga" class="text-lg font-bold text-green-700"></p></div>
+                                <div><p class="text-gray-500 text-xs uppercase">Status</p><p id="status" class="text-sm"></p></div>
+                                <div><p class="text-gray-500 text-xs uppercase">ID Lapangan</p><p id="id-lapangan" class="text-sm font-mono text-gray-600"></p></div>
+                            </div>
+                            <div><p class="text-gray-500 text-xs uppercase mb-2">Deskripsi</p><p id="deskripsi" class="text-gray-700 leading-relaxed"></p></div>
+                        </div>
+                    </div>
+
+                    <!-- Informasi Tambahan -->
+                    <div class="card-elegant p-6 md:p-8">
+                        <h3 class="text-xl font-bold text-gray-800 heading-serif mb-5">Informasi Lengkap</h3>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="space-y-4">
+                                <div class="flex items-start gap-3"><i class="fas fa-clock text-gray-500 mt-1 w-5"></i><div><p class="font-medium">Jam Operasional</p><p class="text-sm text-gray-500">Senin - Minggu: 06:00 - 18:00</p></div></div>
+                                <div class="flex items-start gap-3"><i class="fas fa-phone-alt text-gray-500 mt-1 w-5"></i><div><p class="font-medium">Kontak</p><p class="text-sm text-gray-500">+62 21 1234 5678 | info@teetime.com</p></div></div>
+                                <div class="flex items-start gap-3"><i class="fas fa-map-marker-alt text-gray-500 mt-1 w-5"></i><div><p class="font-medium">Alamat</p><p class="text-sm text-gray-500">Jl. Golf Raya No. 88, Kawasan SCBD, Jakarta Selatan 12190</p></div></div>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="flex items-start gap-3"><i class="fas fa-umbrella-beach text-gray-500 mt-1 w-5"></i><div><p class="font-medium">Cuaca Hari Ini</p><p class="text-sm text-gray-500">🌤️ Cerah Berawan, 28°C, Kelembaban 65%</p></div></div>
+                                <div class="flex items-start gap-3"><i class="fas fa-wifi text-gray-500 mt-1 w-5"></i><div><p class="font-medium">Fasilitas Umum</p><p class="text-sm text-gray-500">WiFi gratis, area parkir luas, toilet bersih, mushola</p></div></div>
+                                <div class="flex items-start gap-3"><i class="fas fa-wheelchair text-gray-500 mt-1 w-5"></i><div><p class="font-medium">Aksesibilitas</p><p class="text-sm text-gray-500">Ramah kursi roda, jalur khusus</p></div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fasilitas Unggulan (dengan ikon) -->
+                    <div class="card-elegant p-6 md:p-8">
+                        <h3 class="text-xl font-bold text-gray-800 heading-serif mb-5">Fasilitas & Layanan</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-5">
+                            <div class="flex items-center gap-3"><div class="feature-icon-box"><i class="fas fa-flag-checkered"></i></div><div><p class="font-medium">Fairway Hijau</p><p class="text-xs text-gray-500">Rumput premium</p></div></div>
+                            <div class="flex items-center gap-3"><div class="feature-icon-box"><i class="fas fa-shower"></i></div><div><p class="font-medium">Locker Room</p><p class="text-xs text-gray-500">Dengan shower</p></div></div>
+                            <div class="flex items-center gap-3"><div class="feature-icon-box"><i class="fas fa-store"></i></div><div><p class="font-medium">Pro Shop</p><p class="text-xs text-gray-500">Perlengkapan golf</p></div></div>
+                            <div class="flex items-center gap-3"><div class="feature-icon-box"><i class="fas fa-mug-hot"></i></div><div><p class="font-medium">Restaurant</p><p class="text-xs text-gray-500">Cafe & resto</p></div></div>
+                            <div class="flex items-center gap-3"><div class="feature-icon-box"><i class="fas fa-parking"></i></div><div><p class="font-medium">Parkir Luas</p><p class="text-xs text-gray-500">Gratis</p></div></div>
+                            <div class="flex items-center gap-3"><div class="feature-icon-box"><i class="fas fa-chalkboard-user"></i></div><div><p class="font-medium">Golf Coach</p><p class="text-xs text-gray-500">Tersedia</p></div></div>
+                            <div class="flex items-center gap-3"><div class="feature-icon-box"><i class="fas fa-first-aid"></i></div><div><p class="font-medium">Medical Room</p><p class="text-xs text-gray-500">P3K</p></div></div>
+                            <div class="flex items-center gap-3"><div class="feature-icon-box"><i class="fas fa-child"></i></div><div><p class="font-medium">Area Anak</p><p class="text-xs text-gray-500">Playground</p></div></div>
+                            <div class="flex items-center gap-3"><div class="feature-icon-box"><i class="fas fa-camera"></i></div><div><p class="font-medium">Spot Foto</p><p class="text-xs text-gray-500">Instagramable</p></div></div>
+                        </div>
+                    </div>
+
+                    <!-- Aturan & Ketentuan -->
+                    <div class="card-elegant p-6 md:p-8">
+                        <h3 class="text-xl font-bold text-gray-800 heading-serif mb-4">Aturan & Ketentuan</h3>
+                        <ul class="space-y-2 text-sm text-gray-600 list-disc list-inside">
+                            <li>Wajib menggunakan sepatu golf (soft spikes).</li>
+                            <li>Dilarang merokok di area fairway dan green.</li>
+                            <li>Setiap pemain wajib memiliki asuransi pribadi.</li>
+                            <li>Pembatalan booking maksimal H-1 sebelum jadwal.</li>
+                            <li>Dress code: kemeja berkerah, celana panjang / shorts rapi.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Ulasan Pengunjung -->
+                    <div class="card-elegant p-6 md:p-8" id="reviews-section">
+                        <h3 class="text-xl font-bold text-gray-800 heading-serif mb-5">Ulasan Pengunjung</h3>
+                        <div id="reviews-container" class="space-y-4">
+                            <div class="text-center py-8 text-gray-500">Memuat ulasan...</div>
+                        </div>
+                        <div class="mt-6 text-center">
+                            <a href="#" class="text-sm text-gray-600 hover:text-black">Lihat semua ulasan →</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kanan: Sidebar (Booking, Peta, Cuaca, Share) -->
+                <div class="space-y-6">
+                    <!-- CTA Booking -->
+                    <div class="card-elegant p-6 text-center top-24">
+                        <p class="text-gray-500 text-sm mb-2">Siap bermain?</p>
+                        <a id="booking-link" href="#" class="btn-dark w-full justify-center"><i class="fas fa-calendar-alt mr-2"></i> Booking Sekarang</a>
+                        <p class="text-xs text-gray-400 mt-4">*Booking minimal 1 jam sebelum jadwal</p>
+                        <div class="mt-4 pt-4 border-t border-gray-100"><i class="fas fa-shield-alt text-gray-500 mr-1"></i><span class="text-xs text-gray-500">Pembayaran aman & terverifikasi</span></div>
+                    </div>
+
+                    <!-- Cuaca & Tips -->
+                    <div class="card-elegant p-5">
+                        <h3 class="font-bold text-gray-800 mb-3 flex items-center"><i class="fas fa-cloud-sun mr-2 text-gray-500"></i> Cuaca & Tips</h3>
+                        <div class="flex items-center justify-between border-b border-gray-100 pb-3 mb-3">
+                            <div><i class="fas fa-sun text-yellow-500 text-xl"></i><span class="ml-2 text-sm">Cerah Berawan</span></div>
+                            <div class="text-right"><span class="text-lg font-semibold">28°C</span><span class="text-xs text-gray-500"> / 65% RH</span></div>
+                        </div>
+                        <p class="text-xs text-gray-600">Tips: Gunakan sunscreen, bawa topi, dan cukupi asupan air mineral.</p>
+                    </div>
+
+                    <!-- Bagikan -->
+                    <div class="card-elegant p-5 text-center">
+                        <p class="text-sm text-gray-600 mb-2">Bagikan halaman ini</p>
+                        <div class="flex justify-center gap-4 text-gray-500">
+                            <i class="fab fa-facebook-f hover:text-black transition cursor-pointer"></i>
+                            <i class="fab fa-twitter hover:text-black transition cursor-pointer"></i>
+                            <i class="fab fa-whatsapp hover:text-black transition cursor-pointer"></i>
+                            <i class="fab fa-instagram hover:text-black transition cursor-pointer"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rekomendasi Lapangan Lain -->
+            <div class="mt-16">
+                <h2 class="text-2xl font-bold text-gray-800 heading-serif mb-6">Lapangan Lain yang Mungkin Anda Suka</h2>
+                <div id="rekomendasi-container" class="grid md:grid-cols-3 gap-6"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-100 py-10 mt-12">
+        <div class="container mx-auto px-6 md:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex items-center gap-2"><span class="text-xl font-bold heading-serif text-gray-800">TeeTime</span></div>
+                <div class="flex gap-8 text-sm text-gray-500"><a href="#" class="hover:text-gray-900">Tentang</a><a href="#" class="hover:text-gray-900">Kebijakan Privasi</a><a href="#" class="hover:text-gray-900">Kontak</a></div>
+                <div class="flex gap-5 text-gray-500"><i class="fab fa-instagram hover:text-black transition"></i><i class="fab fa-facebook-f hover:text-black transition"></i><i class="fab fa-twitter hover:text-black transition"></i></div>
+            </div>
+            <div class="separator-light my-6"></div>
+            <p class="text-center text-xs text-gray-400">© 2025 TeeTime Golf Booking. Seluruh hak cipta dilindungi. Platform booking golf modern.</p>
+        </div>
+    </footer>
+
+    <script>
+        (function() {
+            // ==================== Helper Functions ====================
+            function getQueryParam(param) {
+                const urlParams = new URLSearchParams(window.location.search);
+                return urlParams.get(param);
+            }
+
+            function escapeHtml(str) {
+                if (!str) return '';
+                return str
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            // ==================== Load Reviews ====================
+            async function loadReviews(lapangId) {
+                const reviewsContainer = document.getElementById('reviews-container');
+                if (!reviewsContainer) return;
+                
+                try {
+                    const response = await fetch(`/api/ulasan/lapang/${lapangId}`);
+                    const data = await response.json();
+                    
+                    if (data.success && data.data.length > 0) {
+                        reviewsContainer.innerHTML = data.data.map(review => {
+                            const date = new Date(review.created_at);
+                            const formattedDate = date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+                            // Generate stars
+                            let starsHtml = '';
+                            for (let i = 1; i <= 5; i++) {
+                                starsHtml += i <= review.rating ? '<i class="fas fa-star text-yellow-500"></i>' : '<i class="far fa-star text-gray-300"></i>';
+                            }
+                            return `
+                                <div class="review-card">
+                                    <div class="flex flex-wrap items-center gap-2 mb-2">
+                                        <i class="fas fa-user-circle text-gray-500 text-lg"></i>
+                                        <span class="font-semibold text-gray-800">${escapeHtml(review.user_name)}</span>
+                                        <div class="flex text-xs gap-0.5">${starsHtml}</div>
+                                        <span class="text-xs text-gray-400">${formattedDate}</span>
+                                    </div>
+                                    <p class="text-gray-600 text-sm leading-relaxed">${escapeHtml(review.komentar)}</p>
+                                </div>
+                            `;
+                        }).join('');
+                        // Update heading with count
+                        const heading = document.querySelector('#reviews-section h3');
+                        if (heading) {
+                            heading.innerHTML = `Ulasan Pengunjung (${data.data.length})`;
+                        }
+                    } else {
+                        reviewsContainer.innerHTML = `
+                            <div class="text-center py-8 text-gray-500">
+                                <i class="fas fa-comment-dots text-3xl mb-2 opacity-50"></i>
+                                <p>Belum ada ulasan untuk lapangan ini.</p>
+                                <p class="text-xs mt-1">Jadilah yang pertama memberikan ulasan!</p>
+                            </div>
+                        `;
+                    }
+                } catch (err) {
+                    console.error('Gagal memuat ulasan:', err);
+                    reviewsContainer.innerHTML = `
+                        <div class="text-center py-8 text-red-500">
+                            <i class="fas fa-exclamation-triangle text-2xl mb-2"></i>
+                            <p>Gagal memuat ulasan.</p>
+                        </div>
+                    `;
+                }
+            }
+
+            // ==================== Load Recommendations ====================
+            async function loadRecommendations(excludeId) {
+                try {
+                    const res = await fetch('/api/fasilitas');
+                    const data = await res.json();
+                    if (data.success) {
+                        let list = data.data.filter(l => l.id != excludeId).slice(0, 3);
+                        const container = document.getElementById('rekomendasi-container');
+                        if (list.length === 0) { 
+                            container.innerHTML = '<p class="text-gray-500">Tidak ada rekomendasi.</p>'; 
+                            return; 
+                        }
+                        let html = '';
+                        list.forEach(l => {
+                            let badge = l.jenis === '18 hole' ? '18 Holes' : (l.jenis === '9 hole' ? '9 Holes' : (l.jenis === 'driving range' ? 'Driving Range' : 'Tersedia'));
+                            const img = l.gambar && l.gambar.trim() !== '' ? l.gambar : 'https://images.unsplash.com/photo-1535131749006-b7f58c99034b?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80';
+                            html += `
+                                <div class="card-elegant overflow-hidden">
+                                    <div class="relative h-40 overflow-hidden">
+                                        <img src="${img}" class="w-full h-full object-cover" alt="${l.nama_lapangan}">
+                                        <div class="absolute top-2 left-2"><span class="badge-neutral">${badge}</span></div>
+                                    </div>
+                                    <div class="p-4">
+                                        <h4 class="font-bold text-gray-800">${l.nama_lapangan}</h4>
+                                        <p class="text-sm text-gray-500 mt-1">Rp ${Number(l.harga_per_jam).toLocaleString('id-ID')}/jam</p>
+                                        <a href="/pages/detail-lapang.html?id=${l.id}" class="mt-3 inline-block text-sm font-medium text-gray-700 hover:text-black">Lihat Detail →</a>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        container.innerHTML = html;
+                    }
+                } catch(e) { console.error(e); }
+            }
+
+            // ==================== Notifications & Navbar ====================
+            let notificationInterval;
+            
+            async function loadNotifications() {
+                const token = localStorage.getItem('token');
+                if (!token) return;
+                try {
+                    const response = await fetch('/api/notifications', {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        renderNotifications(data.data, data.unreadCount);
+                    }
+                } catch (error) {
+                    console.error('Error fetching notifications:', error);
+                }
+            }
+            
+            function renderNotifications(notifications, unreadCount) {
+                const container = document.getElementById('notificationList');
+                const badge = document.getElementById('notifBadge');
+                const navBadge = document.getElementById('notifBadgeNav');
+                
+                if (unreadCount > 0) {
+                    if (badge) { badge.textContent = unreadCount; badge.classList.remove('hidden'); }
+                    if (navBadge) { navBadge.textContent = unreadCount > 9 ? '9+' : unreadCount; navBadge.classList.remove('hidden'); }
+                } else {
+                    if (badge) badge.classList.add('hidden');
+                    if (navBadge) navBadge.classList.add('hidden');
+                }
+                
+                if (!container) return;
+                if (!notifications || notifications.length === 0) {
+                    container.innerHTML = '<div class="text-center py-6 text-gray-400 text-sm"><i class="far fa-bell-slash mb-1 block"></i>Belum ada notifikasi</div>';
+                    return;
+                }
+                
+                let html = '';
+                notifications.slice(0, 5).forEach(notif => {
+                    const isUnread = !notif.is_read;
+                    const timeAgo = formatTimeAgo(notif.created_at);
+                    html += `
+                        <div class="notification-item ${isUnread ? 'unread' : ''}" data-id="${notif.id}" data-booking-id="${notif.booking_id}">
+                            <div class="notification-message">${escapeHtml(notif.message)}</div>
+                            <div class="notification-time">${timeAgo}</div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+                
+                document.querySelectorAll('.notification-item').forEach(el => {
+                    el.addEventListener('click', async (e) => {
+                        e.stopPropagation();
+                        const id = el.dataset.id;
+                        const bookingId = el.dataset.bookingId;
+                        const isRead = !el.classList.contains('unread');
+                        if (!isRead) {
+                            await fetch(`/api/notifications/${id}/read`, {
+                                method: 'PUT',
+                                headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                            });
+                            loadNotifications();
+                        }
+                        window.location.href = `/my-bookings?highlight=${bookingId}`;
+                    });
+                });
+            }
+            
+            function formatTimeAgo(dateString) {
+                const date = new Date(dateString);
+                const now = new Date();
+                const diffMins = Math.floor((now - date) / 60000);
+                if (diffMins < 1) return 'Baru saja';
+                if (diffMins < 60) return `${diffMins} menit lalu`;
+                if (diffMins < 1440) return `${Math.floor(diffMins / 60)} jam lalu`;
+                return `${Math.floor(diffMins / 1440)} hari lalu`;
+            }
+            
+            function startNotificationPolling() {
+                if (notificationInterval) clearInterval(notificationInterval);
+                loadNotifications();
+                notificationInterval = setInterval(loadNotifications, 30000);
+            }
+            
+            function stopNotificationPolling() {
+                if (notificationInterval) {
+                    clearInterval(notificationInterval);
+                    notificationInterval = null;
+                }
+            }
+            
+            // ==================== Main Detail ====================
+            const lapanganId = getQueryParam('id');
+            const loadingDiv = document.getElementById('loading');
+            const detailDiv = document.getElementById('detail');
+            const errorDiv = document.getElementById('error');
+            const errorMessage = document.getElementById('error-message');
+
+            const token = localStorage.getItem('token');
+            if (!token) { window.location.href = '/login'; return; }
+
+            const userData = localStorage.getItem('user');
+            if (userData) {
+                const user = JSON.parse(userData);
+                const firstName = user.name.split(' ')[0];
+                document.getElementById('userName').textContent = firstName;
+                document.getElementById('dropdownEmail').textContent = user.email;
+                const mobileUserName = document.getElementById('mobileUserName');
+                if (mobileUserName) mobileUserName.textContent = firstName;
+            }
+
+            if (!lapanganId) {
+                loadingDiv.classList.add('hidden');
+                errorDiv.classList.remove('hidden');
+                errorMessage.textContent = 'ID lapangan tidak ditemukan.';
+                return;
+            }
+
+            fetch(`/api/lapang/${lapanganId}`)
+                .then(async response => {
+                    if (!response.ok) {
+                        let errorText = `HTTP ${response.status}`;
+                        try { const errorJson = await response.json(); errorText = errorJson.message || errorText; } catch(e) {}
+                        throw new Error(errorText);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        const lapangan = data.data;
+                        document.title = `${lapangan.nama_lapangan} - TeeTime`;
+                        document.getElementById('breadcrumb-name').textContent = lapangan.nama_lapangan;
+                        document.getElementById('nama-lapangan').textContent = lapangan.nama_lapangan;
+                        document.getElementById('jenis').textContent = lapangan.jenis || '-';
+                        document.getElementById('harga').innerHTML = `Rp ${Number(lapangan.harga_per_jam).toLocaleString('id-ID')}`;
+                        document.getElementById('deskripsi').textContent = lapangan.deskripsi || 'Tidak ada deskripsi.';
+                        document.getElementById('id-lapangan').textContent = `#${lapangan.id}`;
+                        const statusEl = document.getElementById('status');
+                        if (lapangan.status === 'active') statusEl.innerHTML = '<span class="badge-neutral bg-green-100 text-green-800">Aktif</span>';
+                        else statusEl.innerHTML = '<span class="badge-neutral bg-gray-100 text-gray-600">Tidak Aktif</span>';
+                        
+                        const img = lapangan.gambar && lapangan.gambar.trim() !== '' ? lapangan.gambar : 'https://images.unsplash.com/photo-1535131749006-b7f58c99034b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80';
+                        document.getElementById('gambar-detail').src = img;
+                        document.getElementById('booking-link').href = `/booking?id_lapangan=${lapangan.id}`;
+                        
+                        loadRecommendations(lapangan.id);
+                        loadReviews(lapangan.id);
+                        
+                        loadingDiv.classList.add('hidden');
+                        detailDiv.classList.remove('hidden');
+                    } else throw new Error(data.message);
+                })
+                .catch(err => {
+                    console.error(err);
+                    loadingDiv.classList.add('hidden');
+                    errorDiv.classList.remove('hidden');
+                    errorMessage.textContent = err.message;
+                });
+
+            // ==================== Profile & Logout & Notifications ====================
+            const profileButton = document.getElementById('profileButton');
+            const profileMenu = document.getElementById('profileMenu');
+            const profileContainer = document.getElementById('profileContainer');
+            if (profileButton) {
+                profileButton.addEventListener('click', (e) => { e.stopPropagation(); profileMenu.classList.toggle('show'); if (profileMenu.classList.contains('show')) loadNotifications(); });
+                document.addEventListener('click', (e) => { if (profileContainer && !profileContainer.contains(e.target)) profileMenu.classList.remove('show'); });
+            }
+            
+            // Tombol baca semua
+            const markAllReadBtn = document.getElementById('markAllReadBtn');
+            if (markAllReadBtn) {
+                markAllReadBtn.addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    const token = localStorage.getItem('token');
+                    if (token) {
+                        await fetch('/api/notifications/read-all', {
+                            method: 'PUT',
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+                        loadNotifications();
+                    }
+                });
+            }
+            
+            const logoutHandler = () => { stopNotificationPolling(); localStorage.removeItem('token'); localStorage.removeItem('user'); window.location.href = '/'; };
+            const logoutBtn = document.getElementById('logoutButton');
+            const mobileLogout = document.getElementById('mobileLogout');
+            if (logoutBtn) logoutBtn.addEventListener('click', logoutHandler);
+            if (mobileLogout) mobileLogout.addEventListener('click', logoutHandler);
+            
+            const mobileBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            if (mobileBtn) mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+            
+            // Start notifikasi polling jika user login
+            if (userData) {
+                startNotificationPolling();
+            }
+        })();
+    </script>
+</body>
+</html>

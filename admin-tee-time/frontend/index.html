@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Tee Time Golf</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <base href="/">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap');
+        * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+        
+        .stat-card, .sidebar-item, .quick-action-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .sidebar-item.active {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-weight: 500;
+        }
+        
+        .sidebar-item:not(.active):hover {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        
+        .loading-spinner {
+            border: 3px solid #e2e8f0;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        button:focus-visible, a:focus-visible {
+            outline: 2px solid #3b82f6;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] antialiased">
+
+    <!-- Loading Overlay -->
+    <div id="loading" class="fixed inset-0 bg-white/95 backdrop-blur-sm flex items-center justify-center z-50 transition-opacity">
+        <div class="text-center">
+            <div class="loading-spinner mx-auto mb-4"></div>
+            <p class="text-slate-600 font-medium text-sm">Loading dashboard</p>
+            <p class="text-slate-400 text-xs mt-1">Tee Time Management</p>
+        </div>
+    </div>
+
+    <!-- ========== SIDEBAR ========== -->
+    <aside class="fixed inset-y-0 left-0 w-64 bg-white border-r border-slate-200 hidden md:block z-20 shadow-sm">
+        <div class="flex items-center px-6 h-16 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-golf-ball text-white text-sm"></i>
+                </div>
+                <div>
+                    <h1 class="text-slate-800 font-semibold text-lg tracking-tight">Tee Time</h1>
+                    <p class="text-slate-400 text-[11px] leading-tight">Admin Panel</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="px-5 py-5 border-b border-slate-100">
+            <div id="userInfo" class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-slate-100 rounded-full flex items-center justify-center text-slate-600">
+                    <i class="fas fa-user text-sm"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-slate-700 truncate">Loading...</p>
+                    <p class="text-xs text-slate-400">Administrator</p>
+                </div>
+            </div>
+        </div>
+
+        <nav class="px-3 py-5">
+            <div class="space-y-1">
+                <a href="index.html" class="sidebar-item active flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 text-sm font-medium">
+                    <i class="fas fa-tachometer-alt w-5 text-slate-500"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="users.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-users w-5"></i>
+                    <span>Users</span>
+                </a>
+                <a href="bookings.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-calendar-alt w-5"></i>
+                    <span>Booking</span>
+                </a>
+                <a href="fasilitas.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-flag w-5"></i>
+                    <span>Lapangan</span>
+                </a>
+                <a href="logs.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-history w-5"></i>
+                    <span>Logs</span>
+                </a>
+                <a href="laporan.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-chart-bar w-5"></i>
+                    <span>Laporan</span>
+                </a>
+            </div>
+
+            <div class="my-6 border-t border-slate-100"></div>
+
+            <div class="px-3">
+                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">System Health</p>
+                <div class="space-y-2.5">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">API Status</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
+                            <span class="text-slate-700 text-xs font-medium">Operational</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">Database</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
+                            <span class="text-slate-700 text-xs font-medium">Connected</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="absolute bottom-0 left-0 right-0 p-5 border-t border-slate-100">
+            <p class="text-slate-400 text-[11px] text-center">Tee Time Golf v2.0</p>
+        </div>
+    </aside>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <div class="md:ml-64 min-h-screen flex flex-col">
+        <header class="bg-white/80 backdrop-blur-sm sticky top-0 z-10 border-b border-slate-200">
+            <div class="flex items-center justify-between px-6 py-3.5">
+                <div>
+                    <h1 class="text-xl font-semibold text-slate-800 tracking-tight">Dashboard</h1>
+                    <p class="text-slate-500 text-xs mt-0.5">Ringkasan operasional & aktivitas terkini</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button class="relative p-2 text-slate-500 hover:text-slate-700 rounded-lg hover:bg-slate-50 transition">
+                        <i class="fas fa-bell text-lg"></i>
+                        <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-rose-500 rounded-full ring-1 ring-white"></span>
+                    </button>
+                    <button id="logoutBtn" class="flex items-center gap-2 px-3.5 py-1.8 bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 hover:border-slate-300 transition shadow-sm">
+                        <i class="fas fa-sign-out-alt text-slate-500 text-xs"></i>
+                        <span>Keluar</span>
+                    </button>
+                    <button id="mobileMenuBtn" class="md:hidden p-2 text-slate-600 rounded-lg hover:bg-slate-100">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 p-6 lg:p-8">
+            <!-- Stats Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+                <!-- Total Users Card (tetap) -->
+                <div class="stat-card bg-white rounded-xl border border-slate-200 p-5 hover:shadow-md transition-shadow">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-slate-500 text-xs font-medium uppercase tracking-wide">Total Users</p>
+                            <p id="totalUsers" class="text-3xl font-bold text-slate-800 mt-1 tracking-tight">0</p>
+                        </div>
+                        <div class="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center text-slate-500">
+                            <i class="fas fa-users text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center justify-between text-xs">
+                        <span class="text-slate-400 flex items-center gap-1"><i class="fas fa-chart-line text-[10px]"></i> Manajemen user</span>
+                        <a href="users.html" class="text-slate-400 hover:text-slate-600 transition"><i class="fas fa-arrow-right text-xs"></i></a>
+                    </div>
+                </div>
+
+                <!-- Total Bookings Card (tetap) -->
+                <div class="stat-card bg-white rounded-xl border border-slate-200 p-5 hover:shadow-md transition-shadow">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-slate-500 text-xs font-medium uppercase tracking-wide">Total Bookings</p>
+                            <p id="totalBookings" class="text-3xl font-bold text-slate-800 mt-1">0</p>
+                        </div>
+                        <div class="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center text-slate-500">
+                            <i class="fas fa-calendar-check text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center justify-between text-xs">
+                        <span class="text-slate-400 flex items-center gap-1"><i class="far fa-clock"></i> Riwayat pemesanan</span>
+                        <span class="text-emerald-600 text-[11px] font-medium">+12%</span>
+                    </div>
+                </div>
+
+                <!-- Active Bookings Card (diperbaiki dengan data realtime) -->
+                <div class="stat-card bg-white rounded-xl border border-slate-200 p-5 hover:shadow-md transition-shadow">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-slate-500 text-xs font-medium uppercase tracking-wide">Active Bookings</p>
+                            <p id="activeBookings" class="text-3xl font-bold text-slate-800 mt-1">0</p>
+                        </div>
+                        <div class="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center text-slate-500">
+                            <i class="fas fa-play-circle text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center justify-between text-xs">
+                        <span class="text-slate-400 flex items-center gap-1"><i class="fas fa-circle text-[6px] text-emerald-500"></i> Sedang berlangsung</span>
+                        <div class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse"></div>
+                    </div>
+                </div>
+
+                <!-- Total Lapang Card (menggantikan Revenue) -->
+                <div class="stat-card bg-white rounded-xl border border-slate-200 p-5 hover:shadow-md transition-shadow">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-slate-500 text-xs font-medium uppercase tracking-wide">Total Lapang</p>
+                            <p id="totalLapang" class="text-3xl font-bold text-slate-800 mt-1">0</p>
+                        </div>
+                        <div class="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center text-slate-500">
+                            <i class="fas fa-flag-checkered text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center justify-between text-xs">
+                        <span class="text-slate-400 flex items-center gap-1"><i class="fas fa-chart-simple"></i> Semua lapangan</span>
+                        <a href="fasilitas.html" class="text-slate-400 hover:text-slate-600 transition"><i class="fas fa-arrow-right text-xs"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart Pendapatan Bulanan (baru) -->
+            <div class="bg-white rounded-xl border border-slate-200 p-5 mb-8 shadow-sm">
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <h2 class="text-base font-semibold text-slate-800">Pendapatan per Bulan (2026)</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Total pendapatan dari booking yang disetujui & lunas</p>
+                    </div>
+                    <div class="text-sm text-slate-500">
+                        <i class="fas fa-rupiah-sign"></i> dalam Rupiah
+                    </div>
+                </div>
+                <canvas id="revenueChart" height="80" style="max-height: 280px;"></canvas>
+            </div>
+
+            <!-- Two column layout: Recent Users & Quick Actions -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Recent Users Section -->
+                <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                    <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                        <div>
+                            <h2 class="text-base font-semibold text-slate-800">User Terbaru</h2>
+                            <p class="text-xs text-slate-400 mt-0.5">User baru yang bergabung</p>
+                        </div>
+                        <a href="users.html" class="text-slate-500 hover:text-slate-700 text-sm font-medium flex items-center gap-1">
+                            Lihat semua <i class="fas fa-arrow-right text-xs"></i>
+                        </a>
+                    </div>
+                    <div id="recentUsers" class="divide-y divide-slate-100">
+                        <div class="p-8 text-center">
+                            <div class="loading-spinner mx-auto mb-3"></div>
+                            <p class="text-slate-400 text-sm">Memuat data pengguna...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions Card -->
+                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                    <h2 class="text-base font-semibold text-slate-800 mb-4">Akses Cepat</h2>
+                    <div class="space-y-2">
+                        <a href="users.html" class="quick-action-btn flex items-center gap-3 p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition group">
+                            <div class="w-9 h-9 bg-white rounded-lg flex items-center justify-center text-slate-600 shadow-sm">
+                                <i class="fas fa-user-plus text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-slate-700">Tambah User Baru</p>
+                                <p class="text-xs text-slate-400">Buat akun pengguna</p>
+                            </div>
+                            <i class="fas fa-chevron-right text-slate-300 text-xs group-hover:text-slate-500"></i>
+                        </a>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-100">
+                        <div class="flex items-center justify-between text-xs text-slate-500">
+                            <span class="flex items-center gap-1"><i class="fas fa-database"></i> Database</span>
+                            <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span> Online</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-slate-500 mt-2">
+                            <span>Uptime</span>
+                            <span class="font-mono text-slate-600">99.9%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="border-t border-slate-200 bg-white py-3.5 px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center text-xs text-slate-400">
+                <p>© 2025 Tee Time Golf Management System — All rights reserved.</p>
+                <div class="flex items-center gap-3 mt-2 md:mt-0">
+                    <span>Admin Panel v2.0</span>
+                    <span class="w-1 h-1 bg-slate-300 rounded-full"></span>
+                    <span class="flex items-center gap-1"><i class="fas fa-circle text-[6px] text-emerald-500"></i> Active</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="md:hidden fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="document.getElementById('mobileMenu').classList.add('hidden')"></div>
+        <div class="absolute left-0 top-0 bottom-0 w-72 bg-white shadow-xl flex flex-col">
+            <div class="p-5 border-b border-slate-100 flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-golf-ball text-white text-sm"></i>
+                    </div>
+                    <span class="font-semibold text-slate-800">Tee Time</span>
+                </div>
+                <button onclick="document.getElementById('mobileMenu').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <nav class="flex-1 p-4">
+                <div class="space-y-1">
+                    <a href="index.html" class="flex items-center gap-3 px-4 py-3 bg-slate-50 text-slate-800 rounded-lg font-medium">
+                        <i class="fas fa-tachometer-alt w-5"></i> Dashboard
+                    </a>
+                    <a href="users.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 rounded-lg hover:bg-slate-50">
+                        <i class="fas fa-users w-5"></i> Manajemen User
+                    </a>
+                    <a href="bookings.html" class="flex items-center gap-3 px-4 py-3 text-slate-500 rounded-lg">
+                        <i class="fas fa-calendar-alt w-5"></i> Booking
+                    </a>
+                    <a href="fasilitas.html" class="flex items-center gap-3 px-4 py-3 text-slate-500 rounded-lg">
+                        <i class="fas fa-flag w-5"></i> Lapangan
+                    </a>
+                </div>
+                <div class="mt-6 pt-5 border-t border-slate-100">
+                    <div id="mobileUserInfo" class="flex items-center gap-3 px-2 py-2">
+                        <div class="w-9 h-9 bg-slate-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user-circle text-slate-500"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm font-medium text-slate-700">Loading...</p>
+                            <p class="text-xs text-slate-400">Admin</p>
+                        </div>
+                    </div>
+                    <button id="mobileLogoutBtn" class="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50">
+                        <i class="fas fa-sign-out-alt text-slate-500"></i> Logout
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/auth.js"></script>
+    <script src="/js/dashboard.js"></script>
+    <script>
+        (function() {
+            const loadingEl = document.getElementById('loading');
+            if (loadingEl) {
+                window.addEventListener('load', function() {
+                    setTimeout(() => {
+                        if (loadingEl.style.display !== 'none') {
+                            loadingEl.style.opacity = '0';
+                            setTimeout(() => { loadingEl.style.display = 'none'; }, 200);
+                        }
+                    }, 500);
+                });
+                setTimeout(() => {
+                    if (loadingEl.style.display !== 'none') {
+                        loadingEl.style.display = 'none';
+                    }
+                }, 2000);
+            }
+        })();
+
+        // Mobile menu toggle
+        const mobileBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        if (mobileBtn && mobileMenu) {
+            mobileBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                mobileMenu.classList.remove('hidden');
+            });
+        }
+
+        // ========== TAMBAHAN UNTUK DASHBOARD ADMIN ==========
+        // Ambil data active bookings, total lapang, dan chart pendapatan bulanan
+        const token = localStorage.getItem('token');
+        if (!token) {
+            // Jika tidak login, redirect ke login (sudah ditangani auth.js)
+            console.warn('Token tidak ditemukan');
+        } else {
+            // Active Bookings
+            fetch('/api/bookings/active-count', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('activeBookings').textContent = data.data.active;
+                }
+            })
+            .catch(err => console.error('Gagal ambil active bookings:', err));
+
+            // Total Lapang
+            fetch('/api/fasilitas/total', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('totalLapang').textContent = data.data.total;
+                }
+            })
+            .catch(err => console.error('Gagal ambil total lapang:', err));
+
+            // Chart Pendapatan per Bulan 2026
+            fetch('/api/bookings/monthly-revenue?year=2026', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.data.monthly) {
+                    const monthly = data.data.monthly;
+                    const ctx = document.getElementById('revenueChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+                            datasets: [{
+                                label: 'Pendapatan (Rp)',
+                                data: monthly,
+                                backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                                borderColor: '#3b82f6',
+                                borderWidth: 1,
+                                borderRadius: 6,
+                                barPercentage: 0.65,
+                                categoryPercentage: 0.8
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: true,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            let value = context.raw;
+                                            return 'Rp ' + value.toLocaleString('id-ID');
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        callback: function(value) {
+                                            if (value >= 1000000) return (value / 1000000).toFixed(1) + 'jt';
+                                            if (value >= 1000) return (value / 1000).toFixed(0) + 'rb';
+                                            return value;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    console.warn('Data monthly revenue tidak tersedia');
+                }
+            })
+            .catch(err => console.error('Gagal ambil monthly revenue:', err));
+        }
+    </script>
+</body>
+</html>

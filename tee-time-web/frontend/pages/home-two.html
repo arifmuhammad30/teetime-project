@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>TeeTime - Dashboard Member</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Elegant Font: Inter + Playfair Display -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FFFFFF;
+            color: #111827;
+            scroll-behavior: smooth;
+        }
+        
+        h1, h2, h3, .heading-serif {
+            font-family: 'Playfair Display', serif;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+        }
+        
+        /* Minimal & netral */
+        .nav-link {
+            position: relative;
+            font-weight: 500;
+            transition: color 0.2s ease;
+            color: #1F2937;
+        }
+        
+        .nav-link:hover {
+            color: #000000;
+        }
+        
+        .nav-link.active {
+            color: #000000;
+            font-weight: 600;
+        }
+        
+        /* Card elegan */
+        .card-elegant {
+            background: #FFFFFF;
+            border-radius: 1.5rem;
+            transition: all 0.3s cubic-bezier(0.2, 0, 0, 1);
+            border: 1px solid #E5E7EB;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02), 0 4px 12px rgba(0,0,0,0.02);
+        }
+        
+        .card-elegant:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.08);
+            border-color: #D1D5DB;
+        }
+        
+        /* Buttons */
+        .btn-dark {
+            background-color: #111827;
+            color: white;
+            padding: 0.75rem 1.75rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: 1px solid #111827;
+        }
+        
+        .btn-dark:hover {
+            background-color: #1F2937;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            color: #1F2937;
+            border: 1px solid #D1D5DB;
+            padding: 0.75rem 1.75rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-outline:hover {
+            background-color: #F9FAFB;
+            border-color: #9CA3AF;
+            transform: translateY(-1px);
+        }
+        
+        /* Badge netral */
+        .badge-neutral {
+            background-color: #F3F4F6;
+            color: #1F2937;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.25rem 0.85rem;
+            border-radius: 2rem;
+            letter-spacing: 0.01em;
+        }
+        
+        .feature-icon-box {
+            width: 4rem;
+            height: 4rem;
+            background-color: #F9FAFB;
+            border-radius: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #111827;
+            font-size: 1.8rem;
+            margin: 0 auto 1.25rem auto;
+            border: 1px solid #EEF2F6;
+            transition: all 0.2s;
+        }
+        
+        .gallery-img {
+            border-radius: 1.2rem;
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            transition: transform 0.4s ease, box-shadow 0.3s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+        
+        .gallery-img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 12px 24px -12px rgba(0,0,0,0.15);
+        }
+        
+        .course-price {
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 1.6rem;
+            color: #111827;
+        }
+        
+        .separator-light {
+            background-color: #E5E7EB;
+            height: 1px;
+            width: 100%;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F1F1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C1C1C1;
+            border-radius: 10px;
+        }
+        
+        /* Profile dropdown (netral) - diperlebar untuk notifikasi */
+        .profile-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: #FFFFFF;
+            min-width: 320px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+            border-radius: 1rem;
+            overflow: hidden;
+            z-index: 1000;
+            border: 1px solid #EDF2F7;
+            margin-top: 0.5rem;
+        }
+        
+        .profile-menu.show {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .hero-img-shadow {
+            box-shadow: 0 25px 35px -18px rgba(0,0,0,0.1);
+        }
+        
+        /* Override untuk memastikan konsistensi */
+        .glass-card, .hero-gradient, .glass-nav, .glass-footer {
+            background: none !important;
+            backdrop-filter: none !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+        
+        .glass-card {
+            background-color: #FFFFFF;
+            border: 1px solid #EDF2F7;
+            border-radius: 1.5rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+        
+        .btn-primary {
+            background-color: #111827;
+            color: white;
+            padding: 0.75rem 1.75rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2D3748;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: transparent;
+            color: #1F2937;
+            border: 1px solid #E2E8F0;
+            padding: 0.75rem 1.75rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #F9FAFB;
+            border-color: #CBD5E1;
+        }
+        
+        .feature-icon {
+            background: #F9FAFB;
+            border-radius: 1.2rem;
+            width: 72px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem auto;
+            color: #111827;
+            font-size: 1.8rem;
+            border: 1px solid #EDF2F7;
+        }
+        
+        .text-gradient {
+            color: #111827;
+            background: none;
+            -webkit-text-fill-color: initial;
+        }
+
+        /* Loading spinner */
+        .loader {
+            border-top-color: #111827;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ========== STYLE NOTIFIKASI ========== */
+        .notification-item {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .notification-item:hover {
+            background-color: #f9fafb;
+        }
+        .notification-item.unread {
+            background-color: #f0f9ff;
+            border-left: 3px solid #1e4a2f;
+        }
+        .notification-message {
+            font-size: 0.8rem;
+            color: #1f2937;
+            margin-bottom: 0.2rem;
+            line-height: 1.3;
+        }
+        .notification-time {
+            font-size: 0.65rem;
+            color: #9ca3af;
+        }
+        .notif-badge {
+            background-color: #ef4444;
+            color: white;
+            border-radius: 9999px;
+            padding: 0.1rem 0.5rem;
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-left: 0.5rem;
+        }
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 1rem;
+            background-color: #f9fafb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .notification-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navbar dengan profile dropdown untuk user login -->
+    <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100">
+        <div class="container mx-auto px-6 md:px-8">
+            <div class="flex justify-between items-center h-16 md:h-20">
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="leading-tight">
+                        <span class="text-xl md:text-2xl font-bold tracking-tight text-gray-900 heading-serif">TeeTime</span>
+                    </div>
+                </div>
+                
+                <!-- Menu Desktop -->
+                <div class="hidden md:flex items-center justify-center space-x-8">
+                    <a href="/home-two" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Beranda</a>
+                    <a href="/booking" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Booking</a>
+                    <a href="/galeri" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Galeri</a>
+                    <a href="/tentang" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Tentang</a>
+                </div>
+                    
+                    <!-- Profile Dropdown -->
+                    <div class="relative" id="profileContainer">
+                        <button id="profileButton" class="flex items-center space-x-3 hover:opacity-80 transition">
+                            <div class="text-right hidden md:block">
+                                <div id="userName" class="font-semibold text-gray-800 text-sm">Member</div>
+                                <div class="text-xs text-gray-500">Akun</div>
+                            </div>
+                            <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center border border-gray-300 relative">
+                                <i class="fas fa-user text-gray-600 text-sm"></i>
+                                <span id="notifBadgeNav" class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full px-1.5 py-0.5 hidden">0</span>
+                            </div>
+                        </button>
+                        
+                        <!-- Dropdown Menu dengan Notifikasi -->
+                        <div class="profile-menu" id="profileMenu" style="width: 340px;">
+                            <!-- Header user info -->
+                            <div class="px-5 py-4 border-b border-gray-100">
+                                <p class="text-xs text-gray-500">Login sebagai</p>
+                                <p class="font-semibold text-gray-900 truncate" id="dropdownEmail">user@email.com</p>
+                            </div>
+                            
+                            <!-- Section Notifikasi -->
+                            <div class="border-b border-gray-100">
+                                <div class="notification-header">
+                                    <div class="flex items-center gap-2">
+                                        <i class="far fa-bell text-gray-600"></i>
+                                        <span class="font-semibold text-sm text-gray-700">Notifikasi</span>
+                                        <span id="notifBadge" class="notif-badge hidden">0</span>
+                                    </div>
+                                    <button id="markAllReadBtn" class="text-xs text-gray-500 hover:text-gray-800 transition">
+                                        <i class="fas fa-check-double"></i> Baca semua
+                                    </button>
+                                </div>
+                                <div id="notificationList" class="notification-list">
+                                    <div class="text-center py-6 text-gray-400 text-sm">
+                                        <i class="far fa-bell-slash mb-1 block"></i>
+                                        Memuat notifikasi...
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Menu lainnya -->
+                            <a href="/my-bookings" class="block px-5 py-3 text-gray-700 hover:bg-gray-50 transition-colors flex items-center space-x-3">
+                                <i class="fas fa-calendar-alt w-5 text-gray-500"></i>
+                                <span>History Booking</span>
+                            </a>
+                            <div class="border-t border-gray-100">
+                                <button id="logoutButton" class="w-full text-left px-5 py-3 text-red-600 hover:bg-red-50 transition-colors flex items-center space-x-3">
+                                    <i class="fas fa-sign-out-alt w-5"></i>
+                                    <span>Logout</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center gap-4">
+                    <button id="mobileMenuBtn" class="text-gray-800 focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile menu -->
+            <div id="mobileMenu" class="hidden md:hidden pb-4 flex flex-col space-y-3 bg-white border-t border-gray-100 mt-1">
+                <a href="/home-two" class="py-2 text-gray-700 hover:text-black font-medium">Beranda</a>
+                <a href="/booking" class="py-2 text-gray-700 hover:text-black font-medium">Booking</a>
+                <a href="/galeri" class="py-2 text-gray-700 hover:text-black font-medium">Galeri</a>
+                <a href="#about" class="py-2 text-gray-700 hover:text-black font-medium">Tentang</a>
+                <div class="pt-2 border-t border-gray-100 mt-1">
+                    <div class="flex items-center gap-2 py-2">
+                        <i class="fas fa-user-circle text-gray-600"></i>
+                        <span id="mobileUserName" class="text-gray-800 font-medium">Member</span>
+                    </div>
+                    <a href="/profile" class="block py-2 text-gray-600 text-sm">Profile Saya</a>
+                    <a href="/my-bookings" class="block py-2 text-gray-600 text-sm">History Booking</a>
+                    <button id="mobileLogout" class="block py-2 text-red-600 text-sm text-left">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section - Full Width Image -->
+    <section class="relative min-h-screen flex items-center justify-center bg-gray-900">
+        <!-- Background Image -->
+        <div class="absolute inset-0">
+            <img src="https://wallpapercave.com/wp/wp12746891.jpg" 
+                 alt="Golf Course" 
+                 class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-black/20"></div>
+        </div>
+
+        <!-- Content Overlay -->
+        <div class="relative container mx-auto px-6 md:px-8 text-center text-white z-10">
+            <div class="max-w-4xl mx-auto">
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight tracking-tight heading-serif">
+                    Mulai Hari <span class="border-b-2 border-white/60">Golf Anda</span><br>dengan Sempurna
+                </h1>
+                <p class="text-lg md:text-xl mt-6 max-w-2xl mx-auto leading-relaxed text-white/90">
+                    Booking lapangan golf premium menjadi lebih mudah dan cepat. Nikmati pengalaman golf terbaik dengan akses instan ke lapangan favorit.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center mt-10">
+                    <a href="/booking" class="btn-dark bg-white text-gray-900 hover:bg-gray-100 border-gray-300">
+                        <i class="fas fa-calendar-alt"></i> Pesan Sekarang
+                    </a>
+                    <a href="#courses" class="btn-outline border-white text-white hover:bg-white hover:text-gray-900">
+                        <i class="fas fa-golf-ball"></i> Lihat Lapangan
+                    </a>
+                </div>
+                <div class="flex justify-center gap-8 mt-12">
+                    <div><span class="text-3xl font-bold">+20</span><p class="text-sm text-white/80">Lapangan Premium</p></div>
+                    <div><span class="text-3xl font-bold">98%</span><p class="text-sm text-white/80">Kepuasan Member</p></div>
+                    <div><span class="text-3xl font-bold">12/7</span><p class="text-sm text-white/80">Booking Online</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-20 bg-gray-100">
+        <div class="container mx-auto px-6 md:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-xs uppercase tracking-wider text-gray-500 font-semibold">Keunggulan</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2 heading-serif">Mengapa Memilih TeeTime?</h2>
+                <p class="text-gray-500 mt-4">Solusi booking modern dengan pendekatan minimalis dan profesional</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="text-center p-6 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition">
+                    <div class="feature-icon-box mx-auto"><i class="far fa-clock"></i></div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Booking 24/7</h3>
+                    <p class="text-gray-500 text-sm">Akses sistem kapan saja, pesan waktu bermain favorit tanpa batasan waktu.</p>
+                </div>
+                <div class="text-center p-6 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition">
+                    <div class="feature-icon-box mx-auto"><i class="fas fa-map-marked-alt"></i></div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Ragam Pilihan</h3>
+                    <p class="text-gray-500 text-sm">Lebih dari 1 lapangan golf eksklusif dengan view yang memukau.</p>
+                </div>
+                <div class="text-center p-6 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition">
+                    <div class="feature-icon-box mx-auto"><i class="fas fa-chart-line"></i></div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Ketersediaan Real-Time</h3>
+                    <p class="text-gray-500 text-sm">Lihat slot tee time secara langsung dan konfirmasi instan tanpa antre.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Courses Section (Lapangan Tersedia) -->
+    <section id="courses" class="py-20 bg-white">
+        <div class="container mx-auto px-6 md:px-8">
+            <div class="text-center mb-12">
+                <span class="text-xs font-semibold text-gray-500 tracking-wider">Koleksi</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 heading-serif mt-1">Lapangan <span class="border-b-2 border-gray-300">Tersedia</span></h2>
+                <p class="text-gray-500 mt-3">Pilih lapangan dengan fasilitas terbaik dan pemandangan memukau</p>
+            </div>
+            <!-- Container untuk card dinamis -->
+            <div id="courses-container" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Loading indicator -->
+                <div class="col-span-full flex justify-center items-center py-12">
+                    <div class="w-12 h-12 border-4 border-gray-200 border-t-gray-900 rounded-full loader"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="py-20 bg-gray-100">
+        <div class="container mx-auto px-6 md:px-8">
+            <div class="text-center mb-12">
+                <span class="text-xs font-semibold text-gray-500 tracking-wider">Momen Eksklusif</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 heading-serif">Galeri Golf</h2>
+                <p class="text-gray-500 mt-2">Suasana lapangan pilihan yang menawarkan ketenangan dan tantangan</p>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="overflow-hidden rounded-2xl">
+                    <img src="https://guidetodiningout.ca/wp-content/uploads/2024/03/GK-Black-Mountain-0147-768x512.webp" class="gallery-img h-64 w-full object-cover" alt="view 1">
+                    <div class="mt-2 text-center text-sm text-gray-600">Resto Fairway hijau</div>
+                </div>
+                <div class="overflow-hidden rounded-2xl">
+                    <img src="https://t3.ftcdn.net/jpg/05/80/00/14/360_F_580001494_jbJO7dWZK9wKZqMZkbzeg2G64mRV8dvF.jpg" class="gallery-img h-64 w-full object-cover" alt="view 2">
+                    <div class="mt-2 text-center text-sm text-gray-600">Sinar matahari pagi</div>
+                </div>
+                <div class="overflow-hidden rounded-2xl">
+                    <img src="https://t4.ftcdn.net/jpg/16/85/44/21/360_F_1685442194_E1cgiTWWeAVNmaaUxJNSRvzsTJHgjOgu.jpg" class="gallery-img h-64 w-full object-cover" alt="view 3">
+                    <div class="mt-2 text-center text-sm text-gray-600">Clubhouse elegan</div>
+                </div>
+                <div class="overflow-hidden rounded-2xl">
+                    <img src="https://golf.com/wp-content/uploads/2021/11/golf-green.jpg" class="gallery-img h-64 w-full object-cover" alt="view 4">
+                    <div class="mt-2 text-center text-sm text-gray-600">Green berkelas</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 bg-white">
+        <div class="container mx-auto px-6 md:px-8">
+            <div class="flex flex-col lg:flex-row gap-12 items-center">
+                <div class="lg:w-1/2">
+                    <span class="text-xs uppercase tracking-wider text-gray-500 font-semibold">Tentang Kami</span>
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2 heading-serif">Lebih dari sekadar <br>platform booking</h2>
+                    <p class="text-gray-500 mt-5 leading-relaxed">TeeTime hadir untuk memberikan pengalaman bermain golf yang seamless. Dengan fokus pada kenyamanan, akurasi jadwal, dan kurasi lapangan terbaik, kami menjadi mitra andal bagi para pegolf di Indonesia.</p>
+                    <div class="grid grid-cols-2 gap-5 mt-8">
+                        <div><i class="fas fa-check-circle text-gray-700 text-sm"></i><span class="ml-2 text-sm font-medium text-gray-700">100% Booking terjamin</span></div>
+                        <div><i class="fas fa-check-circle text-gray-700 text-sm"></i><span class="ml-2 text-sm font-medium text-gray-700">Dukungan 24 jam</span></div>
+                        <div><i class="fas fa-check-circle text-gray-700 text-sm"></i><span class="ml-2 text-sm font-medium text-gray-700">Pembayaran aman</span></div>
+                        <div><i class="fas fa-check-circle text-gray-700 text-sm"></i><span class="ml-2 text-sm font-medium text-gray-700">Mitra resmi</span></div>
+                    </div>
+                </div>
+                <div class="lg:w-1/2">
+                    <img src="https://images6.alphacoders.com/671/thumb-1920-671142.jpg" class="rounded-2xl shadow-xl border border-gray-100 w-full object-cover h-80" alt="Golf experience">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Location Section -->
+    <section class="py-20 bg-white">
+        <div class="container mx-auto px-6 md:px-8">
+            <div class="text-center mb-12">
+                <span class="text-xs uppercase tracking-wider text-gray-500 font-semibold">Lokasi</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 heading-serif mt-1">Kunjungi Kami</h2>
+                <p class="text-gray-500 mt-3">Temukan kami di jantung kota Bandung</p>
+            </div>
+
+            <div class="card-elegant overflow-hidden">
+                <div class="grid md:grid-cols-2 gap-0">
+                    <!-- Google Maps -->
+                    <div class="h-80 md:h-auto">
+                        <iframe 
+                            class="w-full h-full min-h-[300px]"
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d126646.25763079082!2d107.56166774999999!3d-6.917464!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e68e6398252477f%3A0x146a1f93d3e815b2!2sBandung%2C%20Kota%20Bandung%2C%20Jawa%20Barat!5e0!3m2!1sid!2sid!4v1712300000000!5m2!1sid!2sid" 
+                            style="border:0;" 
+                            allowfullscreen="" 
+                            loading="lazy" 
+                            referrerpolicy="no-referrer-when-downgrade">
+                        </iframe>
+                    </div>
+                    <!-- Alamat & Detail -->
+                    <div class="p-6 md:p-8 flex flex-col justify-center">
+                        <h3 class="text-xl font-bold text-gray-800 heading-serif mb-4">Kantor Pusat TeeTime</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start gap-3">
+                                <i class="fas fa-map-marker-alt text-gray-500 mt-1 w-5"></i>
+                                <div>
+                                    <p class="font-medium">Jl. Ir. H. Juanda No. 123</p>
+                                    <p class="text-gray-500 text-sm">Dago, Kecamatan Coblong, Kota Bandung, Jawa Barat 40135</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i class="fas fa-clock text-gray-500 mt-1 w-5"></i>
+                                <div>
+                                    <p class="font-medium">Jam Operasional</p>
+                                    <p class="text-gray-500 text-sm">Setiap Hari: 06.00 – 18.00 WIB</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i class="fas fa-phone-alt text-gray-500 mt-1 w-5"></i>
+                                <div>
+                                    <p class="font-medium">Kontak</p>
+                                    <p class="text-gray-500 text-sm">+62 22 1234 5678 | hello@teetime.com</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-gray-100">
+                            <a href="https://maps.google.com/?q=Jl.+Ir.+H.+Juanda+No.+123+Bandung" target="_blank" class="text-sm text-gray-600 hover:text-black inline-flex items-center gap-1">
+                                Buka di Google Maps <i class="fas fa-external-link-alt text-xs"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-16 border-y border-gray-100 bg-gray-100">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-3xl font-bold text-gray-900 heading-serif">Siap untuk tee off?</h2>
+            <p class="text-gray-500 max-w-xl mx-auto mt-3">Jadwalkan permainan golf Anda sekarang dan nikmati kemudahan tanpa repot.</p>
+            <div class="mt-8">
+                <a href="/booking" class="btn-dark text-base px-8 py-3"><i class="fas fa-calendar-plus mr-2"></i> Booking Lapangan Sekarang</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-100 py-10">
+        <div class="container mx-auto px-6 md:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex items-center gap-2"><span class="text-xl font-bold heading-serif text-gray-800">TeeTime</span></div>
+                <div class="flex gap-8 text-sm text-gray-500"><a href="#" class="hover:text-gray-900">Tentang</a><a href="#" class="hover:text-gray-900">Kebijakan Privasi</a><a href="#" class="hover:text-gray-900">Kontak</a></div>
+                <div class="flex gap-5 text-gray-500"><i class="fab fa-instagram hover:text-black transition"></i><i class="fab fa-facebook-f hover:text-black transition"></i><i class="fab fa-twitter hover:text-black transition"></i></div>
+            </div>
+            <div class="separator-light my-6"></div>
+            <p class="text-center text-xs text-gray-400">© 2025 TeeTime Golf Booking. Seluruh hak cipta dilindungi. Platform booking golf modern.</p>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * Inisialisasi dan event handling setelah DOM siap
+         */
+        document.addEventListener('DOMContentLoaded', function() {
+            // --------------------------------------------------------------
+            // 1. AMBIL DATA USER DARI LOCALSTORAGE & TAMPILKAN DI UI
+            // --------------------------------------------------------------
+            const userData = localStorage.getItem('user');
+            if (userData) {
+                const user = JSON.parse(userData);
+                const firstName = user.name.split(' ')[0]; // Ambil nama depan
+                document.getElementById('userName').textContent = firstName;
+                document.getElementById('dropdownEmail').textContent = user.email;
+                const mobileUserName = document.getElementById('mobileUserName');
+                if (mobileUserName) mobileUserName.textContent = firstName;
+            }
+            
+            // --------------------------------------------------------------
+            // 2. PROFILE DROPDOWN (toggle & klik di luar)
+            // --------------------------------------------------------------
+            const profileButton = document.getElementById('profileButton');
+            const profileMenu = document.getElementById('profileMenu');
+            const profileContainer = document.getElementById('profileContainer');
+            
+            if (profileButton && profileMenu) {
+                // Tampilkan / sembunyikan dropdown saat tombol profil diklik
+                profileButton.addEventListener('click', function(e) {
+                    e.stopPropagation(); // Mencegah event bubbling ke document
+                    profileMenu.classList.toggle('show');
+                    // Saat dropdown dibuka, refresh notifikasi
+                    if (profileMenu.classList.contains('show')) {
+                        loadNotifications();
+                    }
+                });
+                
+                // Tutup dropdown jika klik di luar area profil
+                document.addEventListener('click', function(e) {
+                    if (!profileContainer.contains(e.target)) {
+                        profileMenu.classList.remove('show');
+                    }
+                });
+            }
+            
+            // --------------------------------------------------------------
+            // 3. FUNGSI LOGOUT (hapus token & user, redirect ke halaman utama)
+            // --------------------------------------------------------------
+            const logoutHandler = () => {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/';
+            };
+            const logoutBtn = document.getElementById('logoutButton');
+            const mobileLogout = document.getElementById('mobileLogout');
+            if (logoutBtn) logoutBtn.addEventListener('click', logoutHandler);
+            if (mobileLogout) mobileLogout.addEventListener('click', logoutHandler);
+            
+            // --------------------------------------------------------------
+            // 4. MOBILE MENU TOGGLE
+            // --------------------------------------------------------------
+            const mobileBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            if (mobileBtn && mobileMenu) {
+                mobileBtn.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('hidden');
+                });
+            }
+            
+            // --------------------------------------------------------------
+            // 5. SMOOTH SCROLL UNTUK ANCHOR LINKS (#)
+            // --------------------------------------------------------------
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    const targetId = this.getAttribute('href');
+                    if (targetId === "#" || targetId === "") return;
+                    const targetElem = document.querySelector(targetId);
+                    if (targetElem) {
+                        e.preventDefault();
+                        targetElem.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        // Jika mobile menu terbuka, tutup setelah navigasi
+                        if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+                            mobileMenu.classList.add('hidden');
+                        }
+                    }
+                });
+            });
+
+            // --------------------------------------------------------------
+            // 6. LOAD LAPANGAN DINAMIS DARI API /api/fasilitas
+            // --------------------------------------------------------------
+            const coursesContainer = document.getElementById('courses-container');
+            
+            /**
+             * Mengambil data lapangan dari server dan menampilkan dalam bentuk card.
+             * Jika terjadi error atau data kosong, menampilkan pesan yang sesuai.
+             */
+            async function loadCourses() {
+                try {
+                    // Panggil API backend untuk mendapatkan daftar lapangan
+                    const response = await fetch('/api/fasilitas');
+                    const data = await response.json();
+                    
+                    // Cek apakah response sukses
+                    if (!data.success) {
+                        throw new Error(data.message || 'Gagal memuat data lapangan');
+                    }
+                    
+                    const lapanganList = data.data;
+                    
+                    // Jika tidak ada lapangan, tampilkan pesan
+                    if (lapanganList.length === 0) {
+                        coursesContainer.innerHTML = `
+                            <div class="col-span-full text-center py-12">
+                                <p class="text-gray-500">Belum ada lapangan yang tersedia.</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    // Generate HTML untuk setiap lapangan
+                    let cardsHtml = '';
+                    lapanganList.forEach(lapangan => {
+                        // Tentukan badge berdasarkan jenis lapangan
+                        let badgeText = '';
+                        if (lapangan.jenis === '18 hole') badgeText = '18 Holes';
+                        else if (lapangan.jenis === '9 hole') badgeText = '9 Holes';
+                        else if (lapangan.jenis === 'driving range') badgeText = 'Driving Range';
+                        else badgeText = 'Tersedia';
+                        
+                        // Gunakan gambar default jika tidak ada gambar yang disediakan
+                        const imageUrl = lapangan.gambar && lapangan.gambar.trim() !== '' 
+                            ? lapangan.gambar 
+                            : 'https://images.unsplash.com/photo-1535131749006-b7f58c99034b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80';
+                        
+                        cardsHtml += `
+                            <div class="card-elegant overflow-hidden">
+                                <div class="relative h-56 overflow-hidden">
+                                    <img src="${imageUrl}" class="w-full h-full object-cover" alt="${lapangan.nama_lapangan}">
+                                    <div class="absolute top-3 left-3"><span class="badge-neutral">${badgeText}</span></div>
+                                </div>
+                                <div class="p-5">
+                                    <div class="flex justify-between items-start">
+                                        <h3 class="text-xl font-bold text-gray-900">${lapangan.nama_lapangan}</h3>
+                                        <i class="fas fa-map-marker-alt text-gray-400 text-sm"></i>
+                                    </div>
+                                    <p class="text-gray-500 text-sm mt-1">${lapangan.jenis || 'Lapangan Golf'}</p>
+                                    <p class="text-gray-500 text-xs my-2">${lapangan.deskripsi ? lapangan.deskripsi.substring(0, 60) + (lapangan.deskripsi.length > 60 ? '...' : '') : 'Nikmati pengalaman golf terbaik'}</p>
+                                    <div class="flex justify-between items-center mt-3">
+                                        <span class="course-price">Rp ${Number(lapangan.harga_per_jam).toLocaleString('id-ID')}</span>
+                                        <span class="text-sm text-gray-500">/jam</span>
+                                    </div>
+                                    <div class="mt-4">
+                                        <a href="/pages/detail-lapang.html?id=${lapangan.id}" class="btn-dark w-full justify-center text-sm py-2.5">Detail →</a>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    coursesContainer.innerHTML = cardsHtml;
+                    
+                } catch (error) {
+                    // Tangani error, tampilkan pesan di UI
+                    console.error('Error loading courses:', error);
+                    coursesContainer.innerHTML = `
+                        <div class="col-span-full text-center py-12">
+                            <p class="text-red-600">Gagal memuat data lapangan. Silakan refresh halaman.</p>
+                        </div>
+                    `;
+                }
+            }
+            
+            // ========== NOTIFIKASI SISTEM ==========
+            let notificationInterval;
+            
+            // Fungsi untuk mengambil notifikasi dari server
+// Fungsi untuk mengambil notifikasi dari server
+async function loadNotifications() {
+    const token = localStorage.getItem('token');
+    console.log('Token saat loadNotifications:', token ? 'ADA' : 'TIDAK ADA'); // Debug
+    
+    if (!token) {
+        console.log('Token tidak ditemukan, user mungkin belum login');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/notifications', {
+            method: 'GET',
+            headers: { 
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        console.log('Response status:', response.status); // Debug
+        
+        const data = await response.json();
+        console.log('Data notifikasi:', data);
+        
+        if (data.success) {
+            renderNotifications(data.data, data.unreadCount);
+        } else {
+            console.error('Gagal memuat notifikasi:', data.message);
+            // Tampilkan pesan error di UI
+            const container = document.getElementById('notificationList');
+            if (container) {
+                container.innerHTML = `
+                    <div class="text-center py-6 text-red-400 text-sm">
+                        <i class="fas fa-exclamation-circle mb-1 block"></i>
+                        Gagal memuat notifikasi
+                    </div>
+                `;
+            }
+        }
+    } catch (error) {
+        console.error('Error fetching notifications:', error);
+    }
+}
+            
+            // Render notifikasi ke dropdown
+            function renderNotifications(notifications, unreadCount) {
+                const container = document.getElementById('notificationList');
+                const badge = document.getElementById('notifBadge');
+                const navBadge = document.getElementById('notifBadgeNav');
+                
+                // Update badge jumlah unread
+                if (unreadCount > 0) {
+                    badge.textContent = unreadCount;
+                    badge.classList.remove('hidden');
+                    if (navBadge) {
+                        navBadge.textContent = unreadCount > 9 ? '9+' : unreadCount;
+                        navBadge.classList.remove('hidden');
+                    }
+                } else {
+                    badge.classList.add('hidden');
+                    if (navBadge) navBadge.classList.add('hidden');
+                }
+                
+                if (!notifications || notifications.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-6 text-gray-400 text-sm">
+                            <i class="far fa-bell-slash mb-1 block"></i>
+                            Belum ada notifikasi
+                        </div>
+                    `;
+                    return;
+                }
+                
+                let html = '';
+                notifications.slice(0, 5).forEach(notif => {
+                    const isUnread = !notif.is_read;
+                    const timeAgo = formatTimeAgo(notif.created_at);
+                    html += `
+                        <div class="notification-item ${isUnread ? 'unread' : ''}" data-id="${notif.id}" data-booking-id="${notif.booking_id}">
+                            <div class="notification-message">${escapeHtml(notif.message)}</div>
+                            <div class="notification-time">${timeAgo}</div>
+                        </div>
+                    `;
+                });
+                
+                if (notifications.length > 5) {
+                    html += `
+                        <div class="text-center py-2 border-t border-gray-100">
+                            <a href="/my-bookings?tab=notifications" class="text-xs text-green-700 hover:underline">Lihat semua notifikasi</a>
+                        </div>
+                    `;
+                }
+                
+                container.innerHTML = html;
+                
+                // Event listener untuk setiap notifikasi (klik)
+                document.querySelectorAll('.notification-item').forEach(el => {
+                    el.addEventListener('click', async (e) => {
+                        e.stopPropagation();
+                        const id = el.dataset.id;
+                        const bookingId = el.dataset.bookingId;
+                        const isRead = !el.classList.contains('unread'); // jika tidak ada class unread berarti sudah dibaca
+                        
+                        if (!isRead) {
+                            await markNotificationAsRead(id);
+                        }
+                        // Redirect ke halaman my-bookings dengan highlight booking
+                        window.location.href = `/my-bookings?highlight=${bookingId}`;
+                    });
+                });
+            }
+            
+            // Tandai satu notifikasi sudah dibaca
+            async function markNotificationAsRead(notificationId) {
+                const token = localStorage.getItem('token');
+                if (!token) return;
+                try {
+                    await fetch(`/api/notifications/${notificationId}/read`, {
+                        method: 'PUT',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    // Refresh notifikasi
+                    loadNotifications();
+                } catch (error) {
+                    console.error('Gagal menandai baca:', error);
+                }
+            }
+            
+            // Tandai semua notifikasi sudah dibaca
+            async function markAllNotificationsAsRead() {
+                const token = localStorage.getItem('token');
+                if (!token) return;
+                try {
+                    const response = await fetch('/api/notifications/read-all', {
+                        method: 'PUT',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        loadNotifications(); // refresh
+                    }
+                } catch (error) {
+                    console.error('Gagal tandai semua baca:', error);
+                }
+            }
+            
+            // Helper format waktu (relative)
+            function formatTimeAgo(dateString) {
+                const date = new Date(dateString);
+                const now = new Date();
+                const diffMs = now - date;
+                const diffMins = Math.floor(diffMs / 60000);
+                const diffHours = Math.floor(diffMs / 3600000);
+                const diffDays = Math.floor(diffMs / 86400000);
+                
+                if (diffMins < 1) return 'Baru saja';
+                if (diffMins < 60) return `${diffMins} menit lalu`;
+                if (diffHours < 24) return `${diffHours} jam lalu`;
+                if (diffDays < 7) return `${diffDays} hari lalu`;
+                return date.toLocaleDateString('id-ID');
+            }
+            
+            // Simple escape HTML untuk keamanan
+            function escapeHtml(str) {
+                if (!str) return '';
+                return str.replace(/[&<>]/g, function(m) {
+                    if (m === '&') return '&amp;';
+                    if (m === '<') return '&lt;';
+                    if (m === '>') return '&gt;';
+                    return m;
+                });
+            }
+            
+            // Mulai polling notifikasi setiap 30 detik (hanya jika user login)
+            function startNotificationPolling() {
+                if (notificationInterval) clearInterval(notificationInterval);
+                // Load sekali saat halaman dimuat
+                loadNotifications();
+                notificationInterval = setInterval(() => {
+                    // Hanya polling jika dropdown tidak terbuka? Bebas, bisa tetap polling
+                    loadNotifications();
+                }, 30000);
+            }
+            
+            // Hentikan polling (misal saat logout)
+            function stopNotificationPolling() {
+                if (notificationInterval) {
+                    clearInterval(notificationInterval);
+                    notificationInterval = null;
+                }
+            }
+            
+            // Tombol "Baca semua"
+            const markAllReadBtn = document.getElementById('markAllReadBtn');
+            if (markAllReadBtn) {
+                markAllReadBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    markAllNotificationsAsRead();
+                });
+            }
+            
+            // Inisialisasi notifikasi jika user login
+            if (userData) {
+                startNotificationPolling();
+            }
+            
+            // Override logout handler untuk membersihkan interval
+            const originalLogoutHandler = logoutHandler;
+            window.logoutHandler = () => {
+                stopNotificationPolling();
+                originalLogoutHandler();
+            };
+            // Ganti event listener logout dengan yang baru
+            if (logoutBtn) {
+                logoutBtn.removeEventListener('click', logoutHandler);
+                logoutBtn.addEventListener('click', () => {
+                    stopNotificationPolling();
+                    logoutHandler();
+                });
+            }
+            if (mobileLogout) {
+                mobileLogout.removeEventListener('click', logoutHandler);
+                mobileLogout.addEventListener('click', () => {
+                    stopNotificationPolling();
+                    logoutHandler();
+                });
+            }
+            
+            // Panggil fungsi untuk memuat lapangan saat halaman dimuat
+            loadCourses();
+        });
+    </script>
+</body>
+</html>

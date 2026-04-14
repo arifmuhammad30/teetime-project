@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>TeeTime - Platform Booking Golf Premium</title>
+    <link rel="icon" type="mmk" href="https://i.pinimg.com/736x/92/47/fd/9247fd79364304a56dce2afea049f65e.jpg">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Elegant Font: Inter + Playfair Display -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FFFFFF;
+            color: #111827;
+            scroll-behavior: smooth;
+        }
+        
+        h1, h2, h3, .heading-serif {
+            font-family: 'Playfair Display', serif;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+        }
+        
+        .nav-link {
+            position: relative;
+            font-weight: 500;
+            transition: color 0.2s ease;
+            color: #1F2937;
+        }
+        
+        .nav-link:hover {
+            color: #000000;
+        }
+        
+        .card-elegant {
+            background: #FFFFFF;
+            border-radius: 1.5rem;
+            transition: all 0.3s cubic-bezier(0.2, 0, 0, 1);
+            border: 1px solid #E5E7EB;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02), 0 4px 12px rgba(0,0,0,0.02);
+        }
+        
+        .card-elegant:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.08);
+            border-color: #D1D5DB;
+        }
+        
+        .btn-dark {
+            background-color: #111827;
+            color: white;
+            padding: 0.75rem 1.75rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: 1px solid #111827;
+        }
+        
+        .btn-dark:hover {
+            background-color: #1F2937;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            color: #1F2937;
+            border: 1px solid #D1D5DB;
+            padding: 0.75rem 1.75rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-outline:hover {
+            background-color: #F9FAFB;
+            border-color: #9CA3AF;
+            transform: translateY(-1px);
+        }
+        
+        .btn-login {
+            background-color: #FFFFFF;
+            color: #111827;
+            border: 1.5px solid #E5E7EB;
+            padding: 0.6rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-login:hover {
+            background-color: #F3F4F6;
+            border-color: #9CA3AF;
+            transform: translateY(-1px);
+        }
+        
+        .badge-neutral {
+            background-color: #F3F4F6;
+            color: #1F2937;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.25rem 0.85rem;
+            border-radius: 2rem;
+            letter-spacing: 0.01em;
+        }
+        
+        .feature-icon-box {
+            width: 4rem;
+            height: 4rem;
+            background-color: #F9FAFB;
+            border-radius: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #111827;
+            font-size: 1.8rem;
+            margin: 0 auto 1.25rem auto;
+            border: 1px solid #EEF2F6;
+        }
+        
+        .gallery-img {
+            border-radius: 1.2rem;
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            transition: transform 0.4s ease, box-shadow 0.3s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+        
+        .gallery-img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 12px 24px -12px rgba(0,0,0,0.15);
+        }
+        
+        .course-price {
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 1.6rem;
+            color: #111827;
+        }
+        
+        .separator-light {
+            background-color: #E5E7EB;
+            height: 1px;
+            width: 100%;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F1F1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C1C1C1;
+            border-radius: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .btn-dark, .btn-outline {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.85rem;
+            }
+            .course-price {
+                font-size: 1.3rem;
+            }
+        }
+        
+        /* Loader animation */
+        .loader {
+            border-top-color: #111827;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navbar untuk user belum login -->
+    <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100">
+        <div class="container mx-auto px-6 md:px-8">
+            <div class="flex justify-between items-center h-16 md:h-20">
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="leading-tight">
+                        <span class="text-xl md:text-2xl font-bold tracking-tight text-gray-900 heading-serif">TeeTime</span>
+                    </div>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center justify-center space-x-8">
+                    <a href="/" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Beranda</a>
+                    <a href="/login" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Booking</a>
+                    <a href="/login" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Galeri</a>
+                    <a href="/login" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Tentang</a>
+                    <a href="/login" class="btn-login inline-flex items-center gap-2 text-sm">
+                        <i class="fas fa-user-circle"></i> Masuk
+                    </a>
+                </div>
+                
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center gap-4">
+                    <a href="/login" class="btn-login text-sm px-4 py-2">
+                        <i class="fas fa-sign-in-alt"></i>
+                    </a>
+                    <button id="mobileMenuBtn" class="text-gray-800 focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile menu -->
+            <div id="mobileMenu" class="hidden md:hidden pb-4 flex flex-col space-y-3 bg-white border-t border-gray-100 mt-1">
+                <a href="/" class="py-2 text-gray-700 hover:text-black font-medium">Beranda</a>
+                <a href="/login" class="py-2 text-gray-700 hover:text-black font-medium">Booking</a>
+                <a href="#gallery" class="py-2 text-gray-700 hover:text-black font-medium">Galeri</a>
+                <a href="#about" class="py-2 text-gray-700 hover:text-black font-medium">Tentang</a>
+                <a href="/login" class="py-2 text-gray-900 font-semibold">Masuk <i class="fas fa-arrow-right text-xs ml-1"></i></a>
+            </div>
+        </div>
+    </nav>
+
+   <!-- Hero Section - Full Width Image -->
+    <section class="relative min-h-screen flex items-center justify-center bg-gray-900">
+        <!-- Background Image -->
+        <div class="absolute inset-0">
+            <img src="https://wallpapercave.com/wp/wp12746891.jpg" 
+                 alt="Golf Course" 
+                 class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-black/20"></div>
+        </div>
+
+        <!-- Content Overlay -->
+        <div class="relative container mx-auto px-6 md:px-8 text-center text-white z-10">
+            <div class="max-w-4xl mx-auto">
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight tracking-tight heading-serif">
+                    Mulai Hari <span class="border-b-2 border-white/60">Golf Anda</span><br>dengan Sempurna
+                </h1>
+                <p class="text-lg md:text-xl mt-6 max-w-2xl mx-auto leading-relaxed text-white/90">
+                    Booking lapangan golf premium menjadi lebih mudah dan cepat. Nikmati pengalaman golf terbaik dengan akses instan ke lapangan favorit.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center mt-10">
+                    <a href="/booking" class="btn-dark bg-white text-gray-900 hover:bg-gray-100 border-gray-300">
+                        <i class="fas fa-calendar-alt"></i> Pesan Sekarang
+                    </a>
+                    <a href="#courses" class="btn-outline border-white text-white hover:bg-white hover:text-gray-900">
+                        <i class="fas fa-golf-ball"></i> Lihat Lapangan
+                    </a>
+                </div>
+                <div class="flex justify-center gap-8 mt-12">
+                    <div><span class="text-3xl font-bold">+20</span><p class="text-sm text-white/80">Lapangan Premium</p></div>
+                    <div><span class="text-3xl font-bold">98%</span><p class="text-sm text-white/80">Kepuasan Member</p></div>
+                    <div><span class="text-3xl font-bold">12/7</span><p class="text-sm text-white/80">Booking Online</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-20 bg-gray-100">
+        <div class="container mx-auto px-6 md:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-xs uppercase tracking-wider text-gray-500 font-semibold">Keunggulan</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2 heading-serif">Mengapa Memilih TeeTime?</h2>
+                <p class="text-gray-500 mt-4">Solusi booking modern dengan pendekatan minimalis dan profesional</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="text-center p-6 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition">
+                    <div class="feature-icon-box mx-auto"><i class="far fa-clock"></i></div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Booking 24/7</h3>
+                    <p class="text-gray-500 text-sm">Akses sistem kapan saja, pesan waktu bermain favorit tanpa batasan waktu.</p>
+                </div>
+                <div class="text-center p-6 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition">
+                    <div class="feature-icon-box mx-auto"><i class="fas fa-map-marked-alt"></i></div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Ragam Pilihan</h3>
+                    <p class="text-gray-500 text-sm">Lebih dari 1 lapangan golf eksklusif dengan view yang memukau.</p>
+                </div>
+                <div class="text-center p-6 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition">
+                    <div class="feature-icon-box mx-auto"><i class="fas fa-chart-line"></i></div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Ketersediaan Real-Time</h3>
+                    <p class="text-gray-500 text-sm">Lihat slot tee time secara langsung dan konfirmasi instan tanpa antre.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Courses Section - Dinamis dari API -->
+    <section id="courses" class="py-20 bg-white">
+        <div class="container mx-auto px-6 md:px-8">
+            <div class="text-center mb-12">
+                <span class="text-xs font-semibold text-gray-500 tracking-wider">Koleksi</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 heading-serif mt-1">Lapangan <span class="border-b-2 border-gray-300">Tersedia</span></h2>
+                <p class="text-gray-500 mt-3">Pilih lapangan dengan fasilitas terbaik dan pemandangan memukau</p>
+            </div>
+            <div id="courses-container" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Loading indicator -->
+                <div class="col-span-full flex justify-center items-center py-12">
+                    <div class="w-12 h-12 border-4 border-gray-200 border-t-gray-900 rounded-full loader"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="py-20 bg-gray-100">
+        <div class="container mx-auto px-6 md:px-8">
+            <div class="text-center mb-12">
+                <span class="text-xs font-semibold text-gray-500 tracking-wider">Momen Eksklusif</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 heading-serif">Galeri Golf</h2>
+                <p class="text-gray-500 mt-2">Suasana lapangan pilihan yang menawarkan ketenangan dan tantangan</p>
+            </div>
+ <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="overflow-hidden rounded-2xl"><img src="https://guidetodiningout.ca/wp-content/uploads/2024/03/GK-Black-Mountain-0147-768x512.webp" class="gallery-img h-64 w-full object-cover" alt="view 1"><div class="mt-2 text-center text-sm text-gray-600">Resto Fairway hijau</div></div>
+                <div class="overflow-hidden rounded-2xl"><img src="https://t3.ftcdn.net/jpg/05/80/00/14/360_F_580001494_jbJO7dWZK9wKZqMZkbzeg2G64mRV8dvF.jpg" class="gallery-img h-64 w-full object-cover" alt="view 2"><div class="mt-2 text-center text-sm text-gray-600">Sinar matahari pagi</div></div>
+                <div class="overflow-hidden rounded-2xl"><img src="https://t4.ftcdn.net/jpg/16/85/44/21/360_F_1685442194_E1cgiTWWeAVNmaaUxJNSRvzsTJHgjOgu.jpg" class="gallery-img h-64 w-full object-cover" alt="view 3"><div class="mt-2 text-center text-sm text-gray-600">Clubhouse elegan</div></div>
+                <div class="overflow-hidden rounded-2xl"><img src="https://golf.com/wp-content/uploads/2021/11/golf-green.jpg" class="gallery-img h-64 w-full object-cover" alt="view 4"><div class="mt-2 text-center text-sm text-gray-600">Green berkelas</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 bg-white">
+        <div class="container mx-auto px-6 md:px-8">
+            <div class="flex flex-col lg:flex-row gap-12 items-center">
+                <div class="lg:w-1/2">
+                    <span class="text-xs uppercase tracking-wider text-gray-500 font-semibold">Tentang Kami</span>
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2 heading-serif">Lebih dari sekadar <br>platform booking</h2>
+                    <p class="text-gray-500 mt-5 leading-relaxed">TeeTime hadir untuk memberikan pengalaman bermain golf yang seamless. Dengan fokus pada kenyamanan, akurasi jadwal, dan kurasi lapangan terbaik, kami menjadi mitra andal bagi para pegolf di Indonesia.</p>
+                    <div class="grid grid-cols-2 gap-5 mt-8">
+                        <div><i class="fas fa-check-circle text-gray-700 text-sm"></i><span class="ml-2 text-sm font-medium text-gray-700">100% Booking terjamin</span></div>
+                        <div><i class="fas fa-check-circle text-gray-700 text-sm"></i><span class="ml-2 text-sm font-medium text-gray-700">Dukungan 24 jam</span></div>
+                        <div><i class="fas fa-check-circle text-gray-700 text-sm"></i><span class="ml-2 text-sm font-medium text-gray-700">Pembayaran aman</span></div>
+                        <div><i class="fas fa-check-circle text-gray-700 text-sm"></i><span class="ml-2 text-sm font-medium text-gray-700">Mitra resmi</span></div>
+                    </div>
+                </div>
+                <div class="lg:w-1/2"><img src="https://images6.alphacoders.com/671/thumb-1920-671142.jpg" class="rounded-2xl shadow-xl border border-gray-100 w-full object-cover h-80" alt="Golf experience"></div>
+            </div>
+        </div>
+    </section>
+
+        <!-- Location Section -->
+    <section class="py-20 bg-white">
+        <div class="container mx-auto px-6 md:px-8">
+            <div class="text-center mb-12">
+                <span class="text-xs uppercase tracking-wider text-gray-500 font-semibold">Lokasi</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 heading-serif mt-1">Kunjungi Kami</h2>
+                <p class="text-gray-500 mt-3">Temukan kami di jantung kota Bandung</p>
+            </div>
+
+            <div class="card-elegant overflow-hidden">
+                <div class="grid md:grid-cols-2 gap-0">
+                    <!-- Google Maps -->
+                    <div class="h-80 md:h-auto">
+                        <iframe 
+                            class="w-full h-full min-h-[300px]"
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d126646.25763079082!2d107.56166774999999!3d-6.917464!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e68e6398252477f%3A0x146a1f93d3e815b2!2sBandung%2C%20Kota%20Bandung%2C%20Jawa%20Barat!5e0!3m2!1sid!2sid!4v1712300000000!5m2!1sid!2sid" 
+                            style="border:0;" 
+                            allowfullscreen="" 
+                            loading="lazy" 
+                            referrerpolicy="no-referrer-when-downgrade">
+                        </iframe>
+                    </div>
+                    <!-- Alamat & Detail -->
+                    <div class="p-6 md:p-8 flex flex-col justify-center">
+                        <h3 class="text-xl font-bold text-gray-800 heading-serif mb-4">Kantor Pusat TeeTime</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start gap-3">
+                                <i class="fas fa-map-marker-alt text-gray-500 mt-1 w-5"></i>
+                                <div>
+                                    <p class="font-medium">Jl. Ir. H. Juanda No. 123</p>
+                                    <p class="text-gray-500 text-sm">Dago, Kecamatan Coblong, Kota Bandung, Jawa Barat 40135</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i class="fas fa-clock text-gray-500 mt-1 w-5"></i>
+                                <div>
+                                    <p class="font-medium">Jam Operasional</p>
+                                    <p class="text-gray-500 text-sm">Setiap Hari: 06.00 – 18.00 WIB</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i class="fas fa-phone-alt text-gray-500 mt-1 w-5"></i>
+                                <div>
+                                    <p class="font-medium">Kontak</p>
+                                    <p class="text-gray-500 text-sm">+62 22 1234 5678 | hello@teetime.com</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-gray-100">
+                            <a href="https://maps.google.com/?q=Jl.+Ir.+H.+Juanda+No.+123+Bandung" target="_blank" class="text-sm text-gray-600 hover:text-black inline-flex items-center gap-1">
+                                Buka di Google Maps <i class="fas fa-external-link-alt text-xs"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-16 border-y border-gray-100 bg-gray-100">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-3xl font-bold text-gray-900 heading-serif">Siap untuk tee off?</h2>
+            <p class="text-gray-500 max-w-xl mx-auto mt-3">Login dan jadwalkan permainan golf Anda sekarang. Nikmati kemudahan tanpa repot.</p>
+            <div class="mt-8"><a href="/login" class="btn-dark text-base px-8 py-3"><i class="fas fa-sign-in-alt mr-2"></i> Login untuk Booking</a></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-100 py-10">
+        <div class="container mx-auto px-6 md:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex items-center gap-2"><span class="text-xl font-bold heading-serif text-gray-800">TeeTime</span></div>
+                <div class="flex gap-8 text-sm text-gray-500"><a href="#" class="hover:text-gray-900">Tentang</a><a href="#" class="hover:text-gray-900">Kebijakan Privasi</a><a href="#" class="hover:text-gray-900">Kontak</a></div>
+                <div class="flex gap-5 text-gray-500"><i class="fab fa-instagram hover:text-black transition"></i><i class="fab fa-facebook-f hover:text-black transition"></i><i class="fab fa-twitter hover:text-black transition"></i></div>
+            </div>
+            <div class="separator-light my-6"></div>
+            <p class="text-center text-xs text-gray-400">© 2025 TeeTime Golf Booking. Seluruh hak cipta dilindungi. Platform booking golf modern.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript untuk memuat data lapangan dinamis -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mobile menu toggle
+            const mobileBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            if (mobileBtn && mobileMenu) {
+                mobileBtn.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('hidden');
+                });
+            }
+            
+            // Smooth scroll untuk anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    const targetId = this.getAttribute('href');
+                    if (targetId === "#" || targetId === "") return;
+                    const targetElem = document.querySelector(targetId);
+                    if (targetElem) {
+                        e.preventDefault();
+                        targetElem.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        if (mobileMenu && !mobileMenu.classList.contains('hidden')) mobileMenu.classList.add('hidden');
+                    }
+                });
+            });
+
+            // ========== LOAD LAPANGAN DARI API ==========
+            const coursesContainer = document.getElementById('courses-container');
+            
+            async function loadCourses() {
+                try {
+                    const response = await fetch('/api/fasilitas');
+                    const data = await response.json();
+                    
+                    if (!data.success) {
+                        throw new Error(data.message || 'Gagal memuat data lapangan');
+                    }
+                    
+                    const lapanganList = data.data;
+                    
+                    if (lapanganList.length === 0) {
+                        coursesContainer.innerHTML = `
+                            <div class="col-span-full text-center py-12">
+                                <p class="text-gray-500">Belum ada lapangan yang tersedia.</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    // Generate card HTML (tombol Detail mengarah ke login)
+                    let cardsHtml = '';
+                    lapanganList.forEach(lapangan => {
+                        let badgeText = '';
+                        if (lapangan.jenis === '18 hole') badgeText = '18 Holes';
+                        else if (lapangan.jenis === '9 hole') badgeText = '9 Holes';
+                        else if (lapangan.jenis === 'driving range') badgeText = 'Driving Range';
+                        else badgeText = 'Tersedia';
+                        
+                        const imageUrl = lapangan.gambar && lapangan.gambar.trim() !== '' 
+                            ? lapangan.gambar 
+                            : 'https://images.unsplash.com/photo-1535131749006-b7f58c99034b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80';
+                        
+                        cardsHtml += `
+                            <div class="card-elegant overflow-hidden">
+                                <div class="relative h-56 overflow-hidden">
+                                    <img src="${imageUrl}" class="w-full h-full object-cover" alt="${lapangan.nama_lapangan}">
+                                    <div class="absolute top-3 left-3"><span class="badge-neutral">${badgeText}</span></div>
+                                </div>
+                                <div class="p-5">
+                                    <div class="flex justify-between items-start">
+                                        <h3 class="text-xl font-bold text-gray-900">${lapangan.nama_lapangan}</h3>
+                                        <i class="fas fa-map-marker-alt text-gray-400 text-sm"></i>
+                                    </div>
+                                    <p class="text-gray-500 text-sm mt-1">${lapangan.jenis || 'Lapangan Golf'}</p>
+                                    <p class="text-gray-500 text-xs my-2">${lapangan.deskripsi ? lapangan.deskripsi.substring(0, 60) + (lapangan.deskripsi.length > 60 ? '...' : '') : 'Nikmati pengalaman golf terbaik'}</p>
+                                    <div class="flex justify-between items-center mt-3">
+                                        <span class="course-price">Rp ${Number(lapangan.harga_per_jam).toLocaleString('id-ID')}</span>
+                                        <span class="text-sm text-gray-500">/jam</span>
+                                    </div>
+                                    <div class="mt-4">
+                                        <a href="/login" class="btn-dark w-full justify-center text-sm py-2.5">Detail →</a>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    coursesContainer.innerHTML = cardsHtml;
+                    
+                } catch (error) {
+                    console.error('Error loading courses:', error);
+                    coursesContainer.innerHTML = `
+                        <div class="col-span-full text-center py-12">
+                            <p class="text-red-600">Gagal memuat data lapangan. Silakan refresh halaman.</p>
+                        </div>
+                    `;
+                }
+            }
+            
+            loadCourses();
+        });
+    </script>
+</body>
+</html>

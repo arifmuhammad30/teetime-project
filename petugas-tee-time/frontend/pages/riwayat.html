@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat Verifikasi - Tee Time Golf</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- SheetJS untuk export Excel -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <style>
+        /* Sidebar fixed - tidak ikut scroll */
+        .sidebar-fixed {
+            position: fixed;
+            top: 73px;
+            left: 0;
+            width: 16rem;
+            height: calc(100vh - 73px);
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #1e4a2f #e8f0e9;
+            z-index: 30;
+        }
+        .sidebar-fixed::-webkit-scrollbar {
+            width: 6px;
+        }
+        .sidebar-fixed::-webkit-scrollbar-track {
+            background: #e8f0e9;
+        }
+        .sidebar-fixed::-webkit-scrollbar-thumb {
+            background-color: #1e4a2f;
+            border-radius: 10px;
+        }
+        
+        /* Main content dengan margin left untuk sidebar fixed */
+        .main-with-sidebar {
+            margin-left: 16rem;
+            width: calc(100% - 16rem);
+        }
+        
+        /* Table container */
+        .table-container {
+            background: white;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9eef2;
+            max-width: 100%;
+        }
+        
+        .table-header {
+            padding: 1.25rem 1.5rem;
+            background: #f9fafc;
+            border-bottom: 1px solid #e9eef2;
+        }
+        
+        .table-scroll {
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e0 #f1f5f9;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .table-scroll::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        
+        .table-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        
+        .table-scroll::-webkit-scrollbar-thumb {
+            background-color: #cbd5e0;
+            border-radius: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            min-width: 1300px;
+        }
+        
+        thead tr {
+            background: #f8fafd;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        th {
+            padding: 1rem 1rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #1e293b;
+            border-bottom: 2px solid #dde3e9;
+            white-space: nowrap;
+            background: #f8fafd;
+        }
+        
+        td {
+            padding: 1rem 1rem;
+            font-size: 0.85rem;
+            color: #1e293b;
+            border-bottom: 1px solid #eef2f6;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+        
+        tbody tr {
+            transition: all 0.15s ease;
+        }
+        
+        tbody tr:hover {
+            background-color: #f0f9ff;
+        }
+        
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        /* Kode Booking styling */
+        .booking-code {
+            font-family: 'SF Mono', 'Menlo', 'Monaco', monospace;
+            font-weight: 600;
+            color: #0b3b2c;
+            background: #e9f3ef;
+            padding: 0.35rem 0.65rem;
+            border-radius: 0.5rem;
+            font-size: 0.8rem;
+            display: inline-block;
+            letter-spacing: -0.01em;
+        }
+        
+        /* STATUS BADGE */
+        .status-badge {
+            padding: 0.4rem 0.9rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            white-space: nowrap;
+            border: 1px solid transparent;
+            line-height: 1;
+        }
+        
+        .status-pending {
+            background: #fef9e7;
+            color: #b45b0a;
+            border-color: #fde68a;
+        }
+        .status-approved {
+            background: #e3f7ec;
+            color: #0b6e4f;
+            border-color: #b7e4c7;
+        }
+        .status-rejected {
+            background: #fef2f2;
+            color: #b91c1c;
+            border-color: #fecaca;
+        }
+
+        .btn-gray {
+            background: #eef2f6;
+            color: #334155;
+            border: 1px solid #d1d9e2;
+        }
+        .btn-gray:hover {
+            background: #e2e8f0;
+        }
+        
+        /* Action buttons kecil untuk detail */
+        .btn-xs {
+            padding: 0.25rem 0.6rem;
+            border-radius: 0.375rem;
+            font-size: 0.65rem;
+            font-weight: 600;
+            transition: all 0.15s ease;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            border: 1px solid transparent;
+        }
+        
+        /* Filter buttons */
+        .btn-filter {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            font-size: 0.875rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .btn-filter.active {
+            background: #1e4a2f !important;
+            color: white !important;
+            box-shadow: 0 4px 10px rgba(30, 74, 47, 0.3);
+        }
+        .btn-approved { background: #e3f7ec; color: #0b6e4f; }
+        .btn-rejected { background: #fef2f2; color: #b91c1c; }
+        .btn-all { background: #eef2f6; color: #1e293b; }
+        
+        /* Spinner */
+        .spinner {
+            border: 3px solid #f0f0f0;
+            border-top: 3px solid #1e4a2f;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Menu item active */
+        .menu-item.active {
+            background: linear-gradient(90deg, rgba(30, 74, 47, 0.08) 0%, rgba(30, 74, 47, 0.02) 100%);
+            border-left: 4px solid #1e4a2f;
+            color: #1e4a2f;
+            font-weight: 600;
+            background-color: #e9f3ef;
+        }
+        
+        /* Email truncate */
+        .email-truncate {
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        /* Search input */
+        .search-input {
+            width: 100%;
+            max-width: 300px;
+            padding: 0.5rem 1rem 0.5rem 2.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            font-size: 0.875rem;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%239ca3af'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: 0.75rem center;
+            background-size: 1.2rem;
+        }
+        .search-input:focus {
+            outline: none;
+            border-color: #1e4a2f;
+            box-shadow: 0 0 0 3px rgba(30, 74, 47, 0.1);
+        }
+
+        /* ===== STYLE UNTUK MODAL DETAIL (3 kolom, lebar 900px) ===== */
+        .swal2-popup {
+            font-size: 0.9rem !important;
+            width: 900px !important;
+            max-width: 95vw !important;
+        }
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin: 1rem 0;
+            text-align: left;
+        }
+        .detail-item {
+            background: #f9fafc;
+            padding: 0.6rem 0.8rem;
+            border-radius: 0.5rem;
+            border: 1px solid #e9eef2;
+        }
+        .detail-label {
+            font-size: 0.65rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            margin-bottom: 0.2rem;
+        }
+        .detail-value {
+            font-weight: 600;
+            color: #1e293b;
+            word-break: break-word;
+            font-size: 0.85rem;
+        }
+        .proof-image {
+            max-width: 100%;
+            max-height: 280px;
+            border-radius: 0.5rem;
+            border: 1px solid #d1d9e2;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+    <div class="min-h-screen">
+        <!-- Navbar -->
+        <nav class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-40">
+            <div class="px-6 py-3 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <img src="../assets/logo-golf.png" alt="Logo Golf" class="h-10 w-auto">
+                    <span class="font-semibold text-gray-800 text-lg hidden sm:inline">Sistem Petugas Tee Time</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-right">
+                        <div id="userName" class="font-semibold text-gray-800 text-sm"></div>
+                        <div id="userEmail" class="text-xs text-gray-500"></div>
+                        <div id="userRole" class="text-xs text-[#1e4a2f] font-medium"></div>
+                    </div>
+                    <button id="logoutBtn" class="flex items-center gap-2 px-4 py-2 text-sm text-white bg-red-600 hover:bg-red-700 rounded-lg transition-all shadow-sm hover:shadow-md">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span class="hidden sm:inline">Logout</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Sidebar Fixed -->
+        <aside class="sidebar-fixed bg-white border-r border-gray-200 shadow-sm hidden md:block">
+            <div class="p-4">
+                <div class="mb-6 px-3">
+                    <p class="text-xs uppercase tracking-wider text-gray-400 font-semibold">Menu Utama</p>
+                </div>
+                <div class="space-y-1 px-2">
+                    <a href="dashboard.html" class="menu-item flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-50 rounded-lg transition-all">
+                        <i class="fas fa-tachometer-alt w-5 text-gray-500"></i>
+                        <span class="text-sm">Dashboard</span>
+                    </a>
+                    <a href="verifikasi.html" class="menu-item flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-50 rounded-lg transition-all">
+                        <i class="fas fa-clipboard-list w-5 text-gray-500"></i>
+                        <span class="text-sm">Verifikasi Booking</span>
+                    </a>
+                    <a href="#" class="menu-item active flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-50 rounded-lg transition-all">
+                        <i class="fas fa-history w-5 text-gray-500"></i>
+                        <span class="text-sm">Riwayat Verifikasi</span>
+                    </a>
+                    <div class="border-t border-gray-200 my-4"></div>
+                    <a href="profile.html" class="menu-item flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-50 rounded-lg transition-all">
+                        <i class="fas fa-user-circle w-5 text-gray-500"></i>
+                        <span class="text-sm">Profil Petugas</span>
+                    </a>
+                    <a href="panduan.html" class="menu-item flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-50 rounded-lg transition-all">
+                        <i class="fas fa-question-circle w-5 text-gray-500"></i>
+                        <span class="text-sm">Panduan Petugas</span>
+                    </a>
+                </div>
+                
+                <!-- Sidebar Footer -->
+                <div class="absolute bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200">
+                    <div class="flex items-center gap-2 text-xs text-gray-500">
+                        <i class="fas fa-shield-alt text-[#1e4a2f]"></i>
+                        <span>v1.0.0 • Terintegrasi</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-with-sidebar min-h-screen">
+            <div class="p-6 md:p-8">
+                <!-- Header -->
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-bold text-gray-800">Riwayat Verifikasi</h1>
+                        <p class="text-gray-600 text-sm mt-1">Daftar booking yang telah diproses (disetujui / ditolak)</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button id="exportExcelBtn" class="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-all shadow-md hover:shadow-lg text-sm font-medium">
+                            <i class="fas fa-file-excel"></i> Export Excel
+                        </button>
+                        <button id="refreshBtn" class="flex items-center gap-2 px-5 py-2.5 bg-[#1e4a2f] text-white rounded-lg hover:bg-[#0a2f1f] transition-all shadow-md hover:shadow-lg text-sm font-medium">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Filter dan Search -->
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div class="flex flex-wrap gap-2">
+                        <button id="filterAll" class="btn-filter btn-all active">Semua</button>
+                        <button id="filterApproved" class="btn-filter btn-approved">Disetujui</button>
+                        <button id="filterRejected" class="btn-filter btn-rejected">Ditolak</button>
+                    </div>
+                    <div class="relative">
+                        <input type="text" id="searchInput" class="search-input" placeholder="Cari kode, nama, email...">
+                    </div>
+                </div>
+                
+                <!-- Tabel Riwayat -->
+                <div id="historyTable" class="table-container mb-8">
+                    <div class="table-header">
+                        <h2 class="font-semibold text-gray-800 flex items-center gap-2 text-lg">
+                            <i class="fas fa-history text-[#1e4a2f]"></i>
+                            Riwayat Verifikasi
+                            <span class="text-xs bg-gray-200 text-gray-700 px-2 py-1 rounded-full ml-2 font-normal">Arsip</span>
+                        </h2>
+                    </div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="pl-6">Kode Booking</th>
+                                    <th>Nama User</th>
+                                    <th>Email</th>
+                                    <th>Lapangan</th>
+                                    <th>Tanggal</th>
+                                    <th>Jam</th>
+                                    <th>Status Booking</th>
+                                    <th>Status Pembayaran</th>
+                                    <th class="pr-6">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <tr>
+                                    <td colspan="9" class="text-center py-12">
+                                        <div class="flex flex-col items-center gap-3">
+                                            <div class="spinner"></div>
+                                            <span class="text-gray-500 text-sm">Memuat data riwayat...</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script>
+        class Riwayat {
+            constructor() {
+                this.auth = new Auth();
+                this.baseUrl = 'http://localhost:5002/api/petugas';
+                this.allBookings = [];
+                this.filteredBookings = [];
+                this.currentFilter = 'all';
+                this.searchTerm = '';
+                
+                const token = localStorage.getItem('petugas_token');
+                if (!token) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+                
+                this.init();
+            }
+
+            async init() {
+                this.setUserInfo();
+                await this.loadAllBookings();
+                this.setupEventListeners();
+            }
+
+            setUserInfo() {
+                const userStr = localStorage.getItem('petugas_user');
+                if (userStr) {
+                    try {
+                        const user = JSON.parse(userStr);
+                        document.getElementById('userName').textContent = user.name || 'Petugas';
+                        document.getElementById('userEmail').textContent = user.email || '';
+                        document.getElementById('userRole').textContent = user.role || 'petugas';
+                    } catch (e) {}
+                }
+            }
+
+            async loadAllBookings() {
+                const tbody = document.getElementById('historyTableBody');
+                if (!tbody) return;
+                
+                tbody.innerHTML = '<tr><td colspan="9" class="text-center py-12"><div class="flex flex-col items-center gap-3"><div class="spinner"></div><span class="text-gray-500 text-sm">Memuat data riwayat...</span></div></td></tr>';
+                
+                try {
+                    const token = localStorage.getItem('petugas_token');
+                    const response = await fetch(`${this.baseUrl}/bookings/all`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.allBookings = (data.data || []).filter(b => b.status_booking !== 'pending');
+                        this.applyFilter();
+                    } else {
+                        tbody.innerHTML = '<td><td colspan="9" class="text-center py-8 text-gray-500">Gagal memuat数据</td></tr>';
+                    }
+                } catch (error) {
+                    console.error(error);
+                    tbody.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-gray-500">Error koneksi</td></tr>';
+                }
+            }
+
+            applyFilter() {
+                let temp = this.allBookings;
+                if (this.currentFilter !== 'all') {
+                    temp = temp.filter(b => b.status_booking === this.currentFilter);
+                }
+                
+                if (this.searchTerm.trim() !== '') {
+                    const term = this.searchTerm.toLowerCase();
+                    temp = temp.filter(b => 
+                        (b.kode_booking && b.kode_booking.toLowerCase().includes(term)) ||
+                        (b.user_name && b.user_name.toLowerCase().includes(term)) ||
+                        (b.user_email && b.user_email.toLowerCase().includes(term)) ||
+                        (b.fasilitas_nama && b.fasilitas_nama.toLowerCase().includes(term))
+                    );
+                }
+                
+                this.filteredBookings = temp;
+                this.renderTable();
+            }
+
+            renderTable() {
+                const tbody = document.getElementById('historyTableBody');
+                if (!tbody) return;
+                
+                if (!this.filteredBookings.length) {
+                    tbody.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-gray-500">Tidak ada data riwayat</td></tr>';
+                    return;
+                }
+                
+                let html = '';
+                this.filteredBookings.forEach(booking => {
+                    let tanggal = booking.tanggal || '-';
+                    if (tanggal.includes('T')) tanggal = tanggal.split('T')[0];
+                    if (tanggal.includes('-')) {
+                        const parts = tanggal.split('-');
+                        if (parts.length === 3) tanggal = `${parts[2]}/${parts[1]}/${parts[0]}`;
+                    }
+                    
+                    const jamMulai = booking.jam_mulai ? booking.jam_mulai.substring(0,5) : '-';
+                    const jamSelesai = booking.jam_selesai ? booking.jam_selesai.substring(0,5) : '-';
+                    
+                    html += `
+                        <tr>
+                            <td class="pl-6"><span class="booking-code">${booking.kode_booking || '-'}</span></td>
+                            <td class="font-medium">${booking.user_name || '-'}</td>
+                            <td><div class="email-truncate" title="${booking.user_email || ''}">${booking.user_email || '-'}</div></td>
+                            <td>${booking.fasilitas_nama || '-'}</td>
+                            <td>${tanggal}</td>
+                            <td>${jamMulai} - ${jamSelesai}</td>
+                            <td><span class="status-badge status-${booking.status_booking || 'pending'}"><i class="fas ${booking.status_booking === 'disetujui' ? 'fa-check-circle' : 'fa-times-circle'}"></i> ${booking.status_booking || 'pending'}</span></td>
+                            <td><span class="status-badge ${booking.status_pembayaran === 'lunas' ? 'status-approved' : booking.status_pembayaran === 'ditolak' ? 'status-rejected' : 'status-pending'}"><i class="fas ${booking.status_pembayaran === 'lunas' ? 'fa-check-circle' : booking.status_pembayaran === 'ditolak' ? 'fa-times-circle' : 'fa-hourglass-half'}"></i> ${booking.status_pembayaran || 'pending'}</span></td>
+                            <td class="pr-6">
+                                <button class="btn-xs btn-gray" onclick="riwayat.viewDetail(${booking.id})">
+                                    <i class="fas fa-eye"></i> Detail
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                tbody.innerHTML = html;
+            }
+
+            // ===== MODAL DETAIL DENGAN TAMPILAN 3 KOLOM =====
+            async viewDetail(bookingId) {
+                try {
+                    const token = localStorage.getItem('petugas_token');
+                    
+                    Swal.fire({
+                        title: 'Memuat Detail...',
+                        text: 'Mohon tunggu sebentar',
+                        allowOutsideClick: false,
+                        didOpen: () => Swal.showLoading()
+                    });
+
+                    const response = await fetch(`${this.baseUrl}/bookings/${bookingId}`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+
+                    const data = await response.json();
+                    Swal.close();
+
+                    if (!data.success) throw new Error(data.message || 'Gagal memuat detail booking');
+
+                    const booking = data.data;
+
+                    // Format tanggal
+                    let tanggal = booking.tanggal || '-';
+                    if (tanggal.includes('T')) tanggal = tanggal.split('T')[0];
+                    if (tanggal.includes('-')) {
+                        const parts = tanggal.split('-');
+                        if (parts.length === 3) tanggal = `${parts[2]}/${parts[1]}/${parts[0]}`;
+                    }
+
+                    // Hitung durasi dan harga
+                    let hargaPerJam = booking.harga_per_jam || 0;
+                    let totalHarga = booking.total_harga || 0;
+                    let durasi = 0;
+
+                    if (booking.jam_mulai && booking.jam_selesai) {
+                        const [sh, sm] = booking.jam_mulai.split(':').map(Number);
+                        const [eh, em] = booking.jam_selesai.split(':').map(Number);
+                        durasi = (eh + em/60) - (sh + sm/60);
+                    }
+
+                    if (!hargaPerJam || hargaPerJam === 0) {
+                        const priceMap = {
+                            'Green Valley Course': 450000,
+                            'Mountain View Course': 300000,
+                            'Lakeside Course': 400000,
+                            'Driving Range': 150000
+                        };
+                        hargaPerJam = priceMap[booking.fasilitas_nama] || 0;
+                    }
+
+                    if ((!totalHarga || totalHarga === 0) && hargaPerJam > 0 && durasi > 0) {
+                        totalHarga = hargaPerJam * durasi;
+                    }
+
+                    const formattedHarga = hargaPerJam ? new Intl.NumberFormat('id-ID').format(hargaPerJam) : '-';
+                    const formattedTotal = totalHarga ? new Intl.NumberFormat('id-ID').format(totalHarga) : '-';
+                    const formattedDurasi = durasi ? durasi.toFixed(1) + ' jam' : '-';
+
+                    // BAGIAN BUKTI PEMBAYARAN
+                    let buktiHtml = '';
+                    if (booking.bukti_pembayaran) {
+                        let pathImg = booking.bukti_pembayaran.replace(/\\/g, '/');
+                        if (!pathImg.startsWith('uploads/')) {
+                            pathImg = 'uploads/' + pathImg.replace(/^\/+/, '');
+                        }
+                        const imgUrl = `http://localhost:5002/${pathImg}`;
+                        buktiHtml = `
+                            <div class="detail-item" style="grid-column: span 3;">
+                                <div class="detail-label">Bukti Pembayaran</div>
+                                <div id="bukti-container-${booking.id}">
+                                    <img src="${imgUrl}" alt="Bukti Pembayaran" class="proof-image"
+                                         onerror="document.getElementById('bukti-container-${booking.id}').innerHTML='<p class=\\'text-red-500 mt-2\\'>File bukti tidak ditemukan. <a href=\\'${imgUrl}\\' target=\\'_blank\\' class=\\'underline\\'>Klik untuk lihat</a></p>';">
+                                    <a href="${imgUrl}" target="_blank" class="text-xs text-blue-600 mt-1 inline-block">Lihat Fullscreen</a>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        buktiHtml = `
+                            <div class="detail-item" style="grid-column: span 3;">
+                                <div class="detail-label">Bukti Pembayaran</div>
+                                <p class="text-gray-500 italic">Belum diupload</p>
+                            </div>
+                        `;
+                    }
+
+                    // TAMPILKAN MODAL
+                    Swal.fire({
+                        title: `Detail Booking - ${booking.kode_booking || '-'}`,
+                        html: `
+                            <div class="detail-grid">
+                                <div class="detail-item"><div class="detail-label">Kode Booking</div><div class="detail-value">${booking.kode_booking || '-'}</div></div>
+                                <div class="detail-item"><div class="detail-label">Status Booking</div><div class="detail-value"><span class="status-badge status-${booking.status_booking || 'pending'}">${booking.status_booking || '-'}</span></div></div>
+                                <div class="detail-item"><div class="detail-label">Status Pembayaran</div><div class="detail-value"><span class="status-badge ${booking.status_pembayaran === 'lunas' ? 'status-approved' : booking.status_pembayaran === 'ditolak' ? 'status-rejected' : 'status-pending'}">${booking.status_pembayaran || '-'}</span></div></div>
+                                <div class="detail-item"><div class="detail-label">Nama User</div><div class="detail-value">${booking.user_name || '-'}</div></div>
+                                <div class="detail-item"><div class="detail-label">Email User</div><div class="detail-value">${booking.user_email || '-'}</div></div>
+                                <div class="detail-item"><div class="detail-label">Lapangan</div><div class="detail-value">${booking.fasilitas_nama || '-'}</div></div>
+                                <div class="detail-item"><div class="detail-label">Tanggal</div><div class="detail-value">${tanggal}</div></div>
+                                <div class="detail-item"><div class="detail-label">Jam</div><div class="detail-value">${booking.jam_mulai ? booking.jam_mulai.substring(0,5) : '-'} - ${booking.jam_selesai ? booking.jam_selesai.substring(0,5) : '-'}</div></div>
+                                <div class="detail-item"><div class="detail-label">Durasi</div><div class="detail-value">${formattedDurasi}</div></div>
+                                <div class="detail-item"><div class="detail-label">Harga per Jam</div><div class="detail-value">Rp ${formattedHarga}</div></div>
+                                <div class="detail-item"><div class="detail-label">Total Harga</div><div class="detail-value font-bold text-green-700">Rp ${formattedTotal}</div></div>
+                                ${buktiHtml}
+                            </div>
+                        `,
+                        showCancelButton: false,
+                        confirmButtonText: 'Tutup',
+                        confirmButtonColor: '#1e4a2f',
+                        width: '900px',
+                        didOpen: () => {
+                            if (!document.getElementById('detail-style')) {
+                                const style = document.createElement('style');
+                                style.id = 'detail-style';
+                                style.innerHTML = `
+                                    .detail-grid {
+                                        display: grid;
+                                        grid-template-columns: repeat(3, 1fr);
+                                        gap: 0.75rem;
+                                        margin: 1rem 0;
+                                        text-align: left;
+                                    }
+                                    .detail-item {
+                                        background: #f9fafc;
+                                        padding: 0.6rem 0.8rem;
+                                        border-radius: 0.5rem;
+                                        border: 1px solid #e9eef2;
+                                    }
+                                    .detail-label {
+                                        font-size: 0.65rem;
+                                        color: #64748b;
+                                        text-transform: uppercase;
+                                        letter-spacing: 0.02em;
+                                        margin-bottom: 0.2rem;
+                                    }
+                                    .detail-value {
+                                        font-weight: 600;
+                                        color: #1e293b;
+                                        word-break: break-word;
+                                        font-size: 0.85rem;
+                                    }
+                                    .proof-image {
+                                        max-width: 100%;
+                                        max-height: 280px;
+                                        border-radius: 0.5rem;
+                                        border: 1px solid #d1d9e2;
+                                        margin-top: 0.5rem;
+                                    }
+                                `;
+                                document.head.appendChild(style);
+                            }
+                        }
+                    });
+                } catch (error) {
+                    Swal.close();
+                    Swal.fire('Gagal!', error.message, 'error');
+                }
+            }
+
+            // ===== EXPORT KE EXCEL =====
+            exportToExcel() {
+                if (!this.allBookings.length) {
+                    Swal.fire('Info', 'Tidak ada data riwayat untuk diexport', 'info');
+                    return;
+                }
+
+                // Siapkan data untuk worksheet
+                const worksheetData = [
+                    ['Laporan Riwayat Verifikasi - Tee Time Golf'],
+                    ['Tanggal Export', new Date().toLocaleString()],
+                    ['Total Data', this.allBookings.length],
+                    [''],
+                    ['Kode Booking', 'Nama User', 'Email', 'Lapangan', 'Tanggal Booking', 'Jam', 'Status Booking', 'Status Pembayaran']
+                ];
+
+                this.allBookings.forEach(booking => {
+                    let tanggal = booking.tanggal || '-';
+                    if (tanggal.includes('T')) tanggal = tanggal.split('T')[0];
+                    const jamMulai = booking.jam_mulai ? booking.jam_mulai.substring(0,5) : '-';
+                    const jamSelesai = booking.jam_selesai ? booking.jam_selesai.substring(0,5) : '-';
+                    worksheetData.push([
+                        booking.kode_booking || '-',
+                        booking.user_name || '-',
+                        booking.user_email || '-',
+                        booking.fasilitas_nama || '-',
+                        tanggal,
+                        `${jamMulai} - ${jamSelesai}`,
+                        booking.status_booking || '-',
+                        booking.status_pembayaran || '-'
+                    ]);
+                });
+
+                worksheetData.push([''], ['Catatan: Data diambil pada ' + new Date().toLocaleString()]);
+
+                const ws = XLSX.utils.aoa_to_sheet(worksheetData);
+                ws['!cols'] = [{wch:20}, {wch:25}, {wch:30}, {wch:25}, {wch:15}, {wch:20}, {wch:15}, {wch:15}];
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Riwayat_Verifikasi');
+                XLSX.writeFile(wb, `Riwayat_Verifikasi_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.xlsx`);
+                
+                Swal.fire('Berhasil', 'Data riwayat berhasil diexport', 'success');
+            }
+
+            setFilter(filter) {
+                this.currentFilter = filter;
+                document.querySelectorAll('.btn-filter').forEach(btn => btn.classList.remove('active'));
+                if (filter === 'all') document.getElementById('filterAll').classList.add('active');
+                else if (filter === 'disetujui') document.getElementById('filterApproved').classList.add('active');
+                else if (filter === 'ditolak') document.getElementById('filterRejected').classList.add('active');
+                this.applyFilter();
+            }
+
+            setupEventListeners() {
+                document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+                    const result = await Swal.fire({
+                        title: 'Logout?',
+                        text: 'Apakah Anda yakin ingin logout?',
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: '#b91c1c',
+                        confirmButtonText: 'Logout'
+                    });
+                    if (result.isConfirmed) {
+                        localStorage.removeItem('petugas_token');
+                        localStorage.removeItem('petugas_user');
+                        window.location.href = 'login.html';
+                    }
+                });
+                
+                document.getElementById('refreshBtn')?.addEventListener('click', () => {
+                    this.loadAllBookings();
+                    Swal.fire({ title: 'Diperbarui!', text: 'Data riwayat direfresh', icon: 'success', timer: 1500 });
+                });
+                
+                document.getElementById('exportExcelBtn')?.addEventListener('click', () => {
+                    this.exportToExcel();
+                });
+                
+                document.getElementById('filterAll')?.addEventListener('click', () => this.setFilter('all'));
+                document.getElementById('filterApproved')?.addEventListener('click', () => this.setFilter('disetujui'));
+                document.getElementById('filterRejected')?.addEventListener('click', () => this.setFilter('ditolak'));
+                
+                const searchInput = document.getElementById('searchInput');
+                let debounceTimer;
+                searchInput?.addEventListener('input', (e) => {
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(() => {
+                        this.searchTerm = e.target.value;
+                        this.applyFilter();
+                    }, 300);
+                });
+            }
+        }
+
+        const riwayat = new Riwayat();
+    </script>
+</body>
+</html>

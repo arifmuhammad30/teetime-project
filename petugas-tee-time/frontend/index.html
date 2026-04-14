@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Petugas Tee Time</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS minimal -->
+    <style>
+        .card-shadow {
+            box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.1);
+        }
+        .btn-hover {
+            transition: all 0.2s ease;
+        }
+        .btn-hover:hover {
+            background-color: #1e4a2f;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px -3px rgba(0, 64, 0, 0.3);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center bg-[#0a2f1f] font-sans p-4">
+    <div class="w-full max-w-2xl">
+        <!-- Main Card -->
+        <div class="bg-white rounded-xl card-shadow overflow-hidden border-t-4 border-[#2e6b3e]">
+            <!-- Header Section -->
+            <div class="p-8 text-center border-b border-gray-200">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-[#e8f0e9] mb-6">
+                    <i class="fas fa-user-shield text-3xl text-[#1e4a2f]"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">Sistem Petugas Tee Time</h1>
+                <p class="text-base text-gray-600">Sistem verifikasi booking dan pembayaran untuk petugas operasional</p>
+            </div>
+            
+            <!-- Content Section -->
+            <div class="p-8 space-y-6">
+                <!-- Button -->
+                <div class="flex justify-center">
+                    <a href="/pages/login.html" class="inline-flex items-center gap-3 px-8 py-3.5 bg-[#1e4a2f] text-white rounded-lg font-medium text-base btn-hover shadow-md">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Login sebagai Petugas
+                    </a>
+                </div>
+                
+                <!-- System Info Card -->
+                <div class="bg-[#f8faf8] rounded-lg p-6 border border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2 border-b border-gray-200 pb-3">
+                        <i class="fas fa-info-circle text-[#1e4a2f]"></i>
+                        Role Petugas:
+                    </h3>
+                    <p class="text-gray-700 text-sm leading-relaxed mb-4">Verifikasi booking, konfirmasi pembayaran, monitoring operasional harian</p>
+                </div>
+                
+                <!-- Footer -->
+                <div class="text-center text-gray-500 text-xs flex items-center justify-center gap-4">
+                    <span><i class="fas fa-shield-alt mr-1 text-[#1e4a2f]"></i> Sistem terintegrasi</span>
+                    <span class="w-1 h-1 bg-gray-400 rounded-full"></span>
+                    <span>v1.0.0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Script untuk keperluan formal (logging saja)
+        console.log('Sistem Petugas Tee Time - Versi Formal');
+    </script>
+</body>
+</html>

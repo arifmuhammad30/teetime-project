@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat Booking - TeeTime</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <!-- html2pdf.js untuk download PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    
+    <!-- Elegant Fonts: Inter + Playfair Display -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ===== SEMUA STYLE ASLI TETAP (disalin dari kode sebelumnya) ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: #F9FAFB; color: #111827; }
+        h1, h2, h3, .heading-serif { font-family: 'Playfair Display', serif; font-weight: 500; letter-spacing: -0.02em; }
+        .nav-link { position: relative; font-weight: 500; transition: color 0.2s ease; color: #1F2937; }
+        .nav-link:hover { color: #000000; }
+        .card-elegant { background: #FFFFFF; border-radius: 1.5rem; transition: all 0.3s cubic-bezier(0.2, 0, 0, 1); border: 1px solid #E5E7EB; box-shadow: 0 1px 2px rgba(0,0,0,0.02), 0 4px 12px rgba(0,0,0,0.02); }
+        .card-elegant:hover { transform: translateY(-4px); box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.08); border-color: #D1D5DB; }
+        .btn-dark { background-color: #111827; color: white; padding: 0.75rem 1.75rem; border-radius: 2rem; font-weight: 500; font-size: 0.95rem; transition: all 0.25s ease; display: inline-flex; align-items: center; gap: 0.5rem; border: 1px solid #111827; }
+        .btn-dark:hover { background-color: #1F2937; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+        .btn-outline { background-color: transparent; color: #1F2937; border: 1px solid #D1D5DB; padding: 0.75rem 1.75rem; border-radius: 2rem; font-weight: 500; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 0.5rem; }
+        .btn-outline:hover { background-color: #F9FAFB; border-color: #9CA3AF; transform: translateY(-1px); }
+        .status-badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.75rem; border-radius: 2rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.01em; }
+        .status-pending { background-color: #F3F4F6; color: #4B5563; }
+        .status-approved { background-color: #1F2937; color: white; }
+        .status-rejected { background-color: #FEE2E2; color: #991B1B; }
+        .status-waiting { background-color: #F3F4F6; color: #374151; }
+        .status-paid { background-color: #111827; color: white; }
+        .stat-card { transition: all 0.2s; border: 1px solid #E5E7EB; border-radius: 1rem; }
+        .stat-card:hover { border-color: #D1D5DB; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .table-row { transition: background-color 0.2s; border-bottom: 1px solid #F3F4F6; }
+        .table-row:hover { background-color: #F9FAFB; }
+        .pagination-btn { padding: 0.5rem 1rem; border-radius: 0.5rem; font-weight: 500; transition: all 0.2s; background: transparent; color: #4B5563; }
+        .pagination-btn:hover:not(.disabled):not(.active) { background-color: #F3F4F6; }
+        .pagination-btn.active { background-color: #111827; color: white; }
+        .pagination-btn.disabled { opacity: 0.5; cursor: not-allowed; }
+        .action-btn { width: 36px; height: 36px; border-radius: 0.75rem; display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s; background-color: #F9FAFB; color: #4B5563; }
+        .action-btn:hover { transform: translateY(-2px); background-color: #F3F4F6; }
+        .action-btn.view:hover { color: #2563EB; }
+        .action-btn.pay:hover { color: #16A34A; }
+        .action-btn.cancel:hover { color: #DC2626; }
+        .action-btn.verify:hover { color: #9333EA; }
+        .action-btn.review:hover { color: #F59E0B; }
+        .profile-menu { display: none; position: absolute; right: 0; top: 100%; background: #FFFFFF; min-width: 240px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02); border-radius: 1rem; overflow: hidden; z-index: 1000; border: 1px solid #EDF2F7; margin-top: 0.5rem; }
+        .profile-menu.show { display: block; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #F1F1F1; }
+        ::-webkit-scrollbar-thumb { background: #C1C1C1; border-radius: 10px; }
+        
+        /* ===== MODAL DETAIL ===== */
+        .swal2-popup { font-size: 0.9rem !important; width: 900px !important; max-width: 95vw !important; font-family: 'Inter', sans-serif !important; }
+        .detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin: 1rem 0; text-align: left; }
+        .detail-item { background: #f9fafc; padding: 0.6rem 0.8rem; border-radius: 0.5rem; border: 1px solid #e9eef2; }
+        .detail-label { font-size: 0.65rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 0.2rem; }
+        .detail-value { font-weight: 600; color: #1e293b; word-break: break-word; font-size: 0.85rem; }
+        .proof-image { max-width: 100%; max-height: 280px; border-radius: 0.5rem; border: 1px solid #d1d9e2; margin-top: 0.5rem; }
+        .receipt-btn { margin-top: 1rem; text-align: center; }
+        .receipt-btn button { background-color: #111827; color: white; padding: 0.6rem 1.2rem; border-radius: 2rem; font-weight: 500; border: none; cursor: pointer; transition: all 0.2s; }
+        .receipt-btn button:hover { background-color: #1F2937; transform: translateY(-2px); }
+        
+        /* ===== STYLE STRUK (ramping, bergerigi) ===== */
+        .receipt-container {
+            background: white;
+            width: 320px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            font-family: 'Courier New', 'Inter', monospace;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .receipt-container::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            right: 0;
+            height: 20px;
+            background: repeating-linear-gradient(45deg, white, white 8px, #f0f0f0 8px, #f0f0f0 16px);
+            border-radius: 0 0 8px 8px;
+        }
+        .receipt-header {
+            text-align: center;
+            border-bottom: 1px dashed #aaa;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .receipt-header h2 { font-size: 1.2rem; font-weight: bold; margin: 0; }
+        .receipt-header p { font-size: 0.7rem; color: #666; }
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            margin: 0.5rem 0;
+        }
+        .receipt-total {
+            border-top: 1px dashed #aaa;
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        .receipt-footer {
+            text-align: center;
+            font-size: 0.65rem;
+            color: #666;
+            margin-top: 1rem;
+            border-top: 1px dashed #aaa;
+            padding-top: 0.5rem;
+        }
+        .receipt-actions {
+            margin-top: 1rem;
+            text-align: center;
+        }
+        .receipt-actions button {
+            background-color: #16A34A;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .receipt-actions button:hover {
+            background-color: #15803D;
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navbar (sama seperti sebelumnya, tidak diubah) -->
+    <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100">
+        <div class="container mx-auto px-6 md:px-8">
+            <div class="flex justify-between items-center h-16 md:h-20">
+                <div class="flex items-center gap-3">
+                    <div class="leading-tight">
+                        <span class="text-xl md:text-2xl font-bold tracking-tight text-gray-900 heading-serif">TeeTime</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center justify-center space-x-8">
+                    <a href="/home-two" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Beranda</a>
+                    <a href="/booking" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Booking</a>
+                    <a href="/home-two#gallery" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Galeri</a>
+                    <a href="/home-two#about" class="nav-link text-gray-700 hover:text-black text-sm font-medium">Tentang</a>
+                </div>
+                    <div class="relative" id="profileContainer">
+                        <button id="profileButton" class="flex items-center space-x-3 hover:opacity-80 transition">
+                            <div class="text-right hidden md:block">
+                                <div id="userName" class="font-semibold text-gray-800 text-sm">Member</div>
+                                <div class="text-xs text-gray-500">Akun</div>
+                            </div>
+                            <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center border border-gray-300">
+                                <i class="fas fa-user text-gray-600 text-sm"></i>
+                            </div>
+                        </button>
+                        <div class="profile-menu" id="profileMenu">
+                            <div class="px-5 py-4 border-b border-gray-100">
+                                <p class="text-xs text-gray-500">Login sebagai</p>
+                                <p class="font-semibold text-gray-900 truncate" id="dropdownEmail">user@email.com</p>
+                            </div>
+                            <a href="/my-bookings" class="block px-5 py-3 text-gray-700 hover:bg-gray-50 transition-colors flex items-center space-x-3">
+                                <i class="fas fa-calendar-alt w-5 text-gray-500"></i>
+                                <span>History Booking</span>
+                            </a>
+                            <div class="border-t border-gray-100">
+                                <button id="logoutButton" class="w-full text-left px-5 py-3 text-red-600 hover:bg-red-50 transition-colors flex items-center space-x-3">
+                                    <i class="fas fa-sign-out-alt w-5"></i>
+                                    <span>Logout</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                <div class="md:hidden flex items-center gap-4">
+                    <button id="mobileMenuBtn" class="text-gray-800 focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="mobileMenu" class="hidden md:hidden pb-4 flex flex-col space-y-3 bg-white border-t border-gray-100 mt-1">
+                <a href="/home-two" class="py-2 text-gray-700 hover:text-black font-medium">Beranda</a>
+                <a href="/booking" class="py-2 text-gray-700 hover:text-black font-medium">Booking</a>
+                <a href="/home-two#gallery" class="py-2 text-gray-700 hover:text-black font-medium">Galeri</a>
+                <a href="/home-two#about" class="py-2 text-gray-700 hover:text-black font-medium">Tentang</a>
+                <div class="pt-2 border-t border-gray-100 mt-1">
+                    <div class="flex items-center gap-2 py-2">
+                        <i class="fas fa-user-circle text-gray-600"></i>
+                        <span id="mobileUserName" class="text-gray-800 font-medium">Member</span>
+                    </div>
+                    <a href="/profile" class="block py-2 text-gray-600 text-sm">Profile Saya</a>
+                    <a href="/my-bookings" class="block py-2 text-gray-600 text-sm">History Booking</a>
+                    <button id="mobileLogout" class="block py-2 text-red-600 text-sm text-left">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content (sama seperti sebelumnya, tidak diubah) -->
+    <div class="container mx-auto px-6 md:px-8 py-10">
+        <div class="mb-10">
+            <div class="flex items-center space-x-4 mb-4">
+                <div class="w-12 h-12 bg-gray-900 rounded-2xl flex items-center justify-center">
+                    <i class="fas fa-history text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-4xl font-bold text-gray-900 heading-serif">Riwayat <span class="border-b-2 border-gray-300">Booking</span></h1>
+                    <p class="text-gray-500 mt-2">Lihat dan kelola semua booking yang telah Anda buat</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+            <div class="stat-card p-6 bg-white border border-gray-200 rounded-xl">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center mr-4"><i class="fas fa-calendar-alt text-gray-700 text-xl"></i></div>
+                    <div><p class="text-sm text-gray-500">Total Booking</p><p id="total-bookings" class="text-2xl font-bold text-gray-800">0</p></div>
+                </div>
+            </div>
+            <div class="stat-card p-6 bg-white border border-gray-200 rounded-xl">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center mr-4"><i class="fas fa-check-circle text-gray-700 text-xl"></i></div>
+                    <div><p class="text-sm text-gray-500">Active</p><p id="active-bookings" class="text-2xl font-bold text-gray-800">0</p></div>
+                </div>
+            </div>
+            <div class="stat-card p-6 bg-white border border-gray-200 rounded-xl">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center mr-4"><i class="fas fa-clock text-gray-700 text-xl"></i></div>
+                    <div><p class="text-sm text-gray-500">Pending</p><p id="pending-bookings" class="text-2xl font-bold text-gray-800">0</p></div>
+                </div>
+            </div>
+            <div class="stat-card p-6 bg-white border border-gray-200 rounded-xl">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center mr-4"><i class="fas fa-times-circle text-gray-700 text-xl"></i></div>
+                    <div><p class="text-sm text-gray-500">Canceled</p><p id="canceled-bookings" class="text-2xl font-bold text-gray-800">0</p></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card-elegant p-6 md:p-8 mb-10">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                <div><h2 class="text-2xl font-bold text-gray-800 heading-serif mb-2">Semua Booking</h2><p id="booking-count" class="text-gray-500">Memuat data booking...</p></div>
+                <div class="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
+                    <a href="/booking" class="btn-dark whitespace-nowrap"><i class="fas fa-plus mr-2"></i>Booking Baru</a>
+                    <div class="relative">
+                        <select id="filter-status" class="appearance-none bg-white border border-gray-300 rounded-2xl px-5 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-transparent">
+                            <option value="all">Semua Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="disetujui">Disetujui</option>
+                            <option value="ditolak">Ditolak</option>
+                            <option value="belum_bayar">Belum Bayar</option>
+                            <option value="menunggu_verifikasi">Menunggu Verifikasi</option>
+                            <option value="lunas">Lunas</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500"><i class="fas fa-chevron-down"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card-elegant overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50 border-b border-gray-200">
+                        <tr>
+                            <th class="px-6 py-5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Kode Booking</th>
+                            <th class="px-6 py-5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Lapangan</th>
+                            <th class="px-6 py-5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Tanggal & Jam</th>
+                            <th class="px-6 py-5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Total</th>
+                            <th class="px-6 py-5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookings-table-body" class="divide-y divide-gray-100">
+                        <tr><td colspan="6" class="px-6 py-12 text-center"><div class="flex flex-col items-center justify-center"><div class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-4"><i class="fas fa-spinner fa-spin text-gray-500 text-xl"></i></div><p class="text-gray-500">Memuat data booking...</p></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div id="pagination-container" class="hidden mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-sm text-gray-500">Menampilkan <span id="pagination-start">0</span>-<span id="pagination-end">0</span> dari <span id="pagination-total">0</span> booking</div>
+            <div class="flex items-center space-x-2">
+                <button id="pagination-prev" class="pagination-btn disabled"><i class="fas fa-chevron-left mr-1"></i> Sebelumnya</button>
+                <div id="pagination-numbers" class="flex space-x-1"></div>
+                <button id="pagination-next" class="pagination-btn">Selanjutnya <i class="fas fa-chevron-right ml-1"></i></button>
+            </div>
+        </div>
+        
+        <div id="empty-state" class="hidden text-center py-16 card-elegant">
+            <div class="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-6"><i class="fas fa-calendar-times text-gray-400 text-3xl"></i></div>
+            <h3 class="text-2xl font-bold text-gray-600 mb-3 heading-serif">Belum ada booking</h3>
+            <p class="text-gray-500 mb-8 max-w-md mx-auto">Anda belum membuat booking apapun. Mulai booking lapangan golf pertama Anda sekarang!</p>
+            <a href="/booking" class="btn-dark"><i class="fas fa-plus mr-2"></i>Buat Booking Pertama</a>
+        </div>
+    </div>
+
+    <footer class="bg-white border-t border-gray-100 py-10 mt-12">
+        <div class="container mx-auto px-6 md:px-8 text-center">
+            <p class="text-lg font-bold text-gray-800 heading-serif">TeeTime Golf Booking</p>
+            <p class="text-gray-400 text-sm mt-1">© 2025 TeeTime. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // ==================== SEMUA FUNGSI ASLI (tidak ada yang dihapus) ====================
+        let currentPage = 1;
+        const itemsPerPage = 5;
+        let filteredBookings = [];
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const token = localStorage.getItem('token');
+            if (!token) { alert('Silakan login terlebih dahulu!'); window.location.href = '/login'; return; }
+            const userData = localStorage.getItem('user');
+            if (userData) {
+                const user = JSON.parse(userData);
+                const firstName = user.name.split(' ')[0];
+                document.getElementById('userName').textContent = firstName;
+                document.getElementById('dropdownEmail').textContent = user.email;
+                const mobileUserName = document.getElementById('mobileUserName');
+                if (mobileUserName) mobileUserName.textContent = firstName;
+            }
+            loadBookings();
+            document.getElementById('filter-status').addEventListener('change', function() { currentPage = 1; loadBookings(); });
+            setupProfileDropdown();
+            document.getElementById('pagination-prev').addEventListener('click', function() { if (currentPage > 1) { currentPage--; renderBookingsPage(); } });
+            document.getElementById('pagination-next').addEventListener('click', function() { const totalPages = Math.ceil(filteredBookings.length / itemsPerPage); if (currentPage < totalPages) { currentPage++; renderBookingsPage(); } });
+            const mobileBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            if (mobileBtn && mobileMenu) { mobileBtn.addEventListener('click', () => { mobileMenu.classList.toggle('hidden'); }); }
+        });
+        
+        async function loadBookings() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/bookings', { headers: { 'Authorization': `Bearer ${token}` } });
+                const data = await response.json();
+                if (data.success) {
+                    const bookings = data.data;
+                    const filterStatus = document.getElementById('filter-status').value;
+                    filteredBookings = bookings;
+                    if (filterStatus !== 'all') {
+                        if (filterStatus === 'pending' || filterStatus === 'disetujui' || filterStatus === 'ditolak') filteredBookings = bookings.filter(b => b.status_booking === filterStatus);
+                        else filteredBookings = bookings.filter(b => b.status_pembayaran === filterStatus);
+                    }
+                    updateStats(bookings);
+                    currentPage = 1;
+                    renderBookingsPage();
+                } else throw new Error(data.message);
+            } catch (error) {
+                console.error(error);
+                document.getElementById('bookings-table-body').innerHTML = `<tr><td colspan="6" class="px-6 py-12 text-center"><div class="flex flex-col items-center"><div class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-4"><i class="fas fa-exclamation-triangle text-gray-500 text-xl"></i></div><p class="text-gray-600">Gagal memuat data booking</p><button onclick="loadBookings()" class="mt-4 text-sm text-gray-700 underline">Coba Lagi</button></div></td></tr>`;
+                document.getElementById('pagination-container').classList.add('hidden');
+                document.getElementById('empty-state').classList.remove('hidden');
+            }
+        }
+        
+        function updateStats(bookings) {
+            document.getElementById('total-bookings').textContent = bookings.length;
+            document.getElementById('booking-count').textContent = `${bookings.length} booking ditemukan`;
+            const active = bookings.filter(b => b.status_booking === 'disetujui' && b.status_pembayaran === 'lunas').length;
+            const pending = bookings.filter(b => b.status_booking === 'pending' || b.status_pembayaran === 'belum_bayar' || b.status_pembayaran === 'menunggu_verifikasi').length;
+            const canceled = bookings.filter(b => b.status_booking === 'ditolak').length;
+            document.getElementById('active-bookings').textContent = active;
+            document.getElementById('pending-bookings').textContent = pending;
+            document.getElementById('canceled-bookings').textContent = canceled;
+        }
+        
+        function renderBookingsPage() {
+            const tbody = document.getElementById('bookings-table-body');
+            const emptyState = document.getElementById('empty-state');
+            const paginationContainer = document.getElementById('pagination-container');
+            if (filteredBookings.length === 0) { tbody.innerHTML = ''; emptyState.classList.remove('hidden'); paginationContainer.classList.add('hidden'); return; }
+            emptyState.classList.add('hidden'); paginationContainer.classList.remove('hidden');
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = Math.min(startIndex + itemsPerPage, filteredBookings.length);
+            const currentBookings = filteredBookings.slice(startIndex, endIndex);
+            document.getElementById('pagination-start').textContent = startIndex + 1;
+            document.getElementById('pagination-end').textContent = endIndex;
+            document.getElementById('pagination-total').textContent = filteredBookings.length;
+            tbody.innerHTML = '';
+            currentBookings.forEach(booking => {
+                const dateObj = new Date(booking.tanggal);
+                const formattedDate = dateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+                const bookingStatusBadge = getStatusBadge(booking.status_booking, 'booking');
+                const paymentStatusBadge = getStatusBadge(booking.status_pembayaran, 'payment');
+                let actions = `<button onclick="showBookingDetail('${booking.kode_booking}')" class="action-btn view" title="Lihat Detail"><i class="fas fa-eye"></i></button>`;
+                // PERUBAHAN: Tombol Bayar Dulu hanya untuk status booking = pending dan status pembayaran = belum_bayar
+                if (booking.status_booking === 'pending' && booking.status_pembayaran === 'belum_bayar') {
+                    actions += `<button onclick="payBooking('${booking.kode_booking}')" class="action-btn pay" title="Bayar Dulu"><i class="fas fa-credit-card"></i></button><button onclick="cancelBooking(${booking.id})" class="action-btn cancel" title="Batalkan"><i class="fas fa-times"></i></button>`;
+                } 
+                if (booking.status_booking === 'disetujui' && booking.status_pembayaran === 'lunas') {
+                    actions += `<button onclick="reviewBooking('${booking.kode_booking}')" class="action-btn review" title="Beri Ulasan"><i class="fas fa-star"></i></button>`;
+                }
+                const row = `<tr class="table-row"><td class="px-6 py-5"><div class="font-mono font-bold text-gray-800">${booking.kode_booking}</div><div class="text-xs text-gray-500 mt-1">${new Date(booking.created_at).toLocaleDateString('id-ID')}</div></td><td class="px-6 py-5"><div class="font-semibold text-gray-900">${booking.nama_lapangan}</div><div class="text-sm text-gray-500">${booking.jenis}</div></td><td class="px-6 py-5"><div class="font-medium text-gray-900">${formattedDate}</div><div class="text-sm text-gray-500">${booking.jam_mulai} - ${booking.jam_selesai}</div><div class="text-xs text-gray-400 mt-1">${booking.durasi} jam</div></td><td class="px-6 py-5"><div class="space-y-1">${bookingStatusBadge}${paymentStatusBadge}</div></td><td class="px-6 py-5"><div class="font-bold text-gray-800">Rp ${booking.total_harga.toLocaleString()}</div></td><td class="px-6 py-5"><div class="flex items-center space-x-2">${actions}</div></td></tr>`;
+                tbody.innerHTML += row;
+            });
+            updatePaginationControls();
+        }
+        
+        function updatePaginationControls() {
+            const totalPages = Math.ceil(filteredBookings.length / itemsPerPage);
+            const prevBtn = document.getElementById('pagination-prev');
+            const nextBtn = document.getElementById('pagination-next');
+            const numbersContainer = document.getElementById('pagination-numbers');
+            if (currentPage === 1) prevBtn.classList.add('disabled'); else prevBtn.classList.remove('disabled');
+            if (currentPage === totalPages) nextBtn.classList.add('disabled'); else nextBtn.classList.remove('disabled');
+            numbersContainer.innerHTML = '';
+            let startPage = Math.max(1, currentPage - 2);
+            let endPage = Math.min(totalPages, startPage + 4);
+            if (endPage - startPage < 4) startPage = Math.max(1, endPage - 4);
+            for (let i = startPage; i <= endPage; i++) {
+                const btn = document.createElement('button');
+                btn.className = `pagination-btn ${i === currentPage ? 'active' : ''}`;
+                btn.textContent = i;
+                btn.onclick = () => { currentPage = i; renderBookingsPage(); };
+                numbersContainer.appendChild(btn);
+            }
+        }
+        
+        function getStatusBadge(status, type) {
+            const statusConfig = {
+                'pending': { class: 'status-pending', text: 'Menunggu', icon: 'fas fa-clock' },
+                'disetujui': { class: 'status-approved', text: 'Disetujui', icon: 'fas fa-check-circle' },
+                'ditolak': { class: 'status-rejected', text: 'Ditolak', icon: 'fas fa-times-circle' },
+                'belum_bayar': { class: 'status-pending', text: 'Belum Bayar', icon: 'fas fa-money-bill-wave' },
+                'menunggu_verifikasi': { class: 'status-waiting', text: 'Menunggu Verifikasi', icon: 'fas fa-hourglass-half' },
+                'lunas': { class: 'status-paid', text: 'Lunas', icon: 'fas fa-check-circle' }
+            };
+            const config = statusConfig[status] || { class: 'status-pending', text: status, icon: 'fas fa-question-circle' };
+            return `<span class="status-badge ${config.class}"><i class="${config.icon}"></i><span>${config.text}</span></span>`;
+        }
+        
+        // ==================== MODAL DETAIL (ditambah alasan penolakan) ====================
+        window.showBookingDetail = async function(kodeBooking) {
+            try {
+                const token = localStorage.getItem('token');
+                Swal.fire({ title: 'Memuat Detail...', text: 'Mohon tunggu sebentar', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                const response = await fetch(`/api/bookings/kode/${kodeBooking}`, { headers: { 'Authorization': `Bearer ${token}` } });
+                const data = await response.json();
+                Swal.close();
+                if (!data.success) throw new Error(data.message || 'Gagal memuat detail booking');
+                const booking = data.data;
+                let tanggal = booking.tanggal || '-';
+                if (tanggal.includes('T')) tanggal = tanggal.split('T')[0];
+                if (tanggal.includes('-')) { const parts = tanggal.split('-'); if (parts.length === 3) tanggal = `${parts[2]}/${parts[1]}/${parts[0]}`; }
+                let hargaPerJam = booking.harga_per_jam || 0;
+                let totalHarga = booking.total_harga || 0;
+                let durasi = 0;
+                if (booking.jam_mulai && booking.jam_selesai) {
+                    const [sh, sm] = booking.jam_mulai.split(':').map(Number);
+                    const [eh, em] = booking.jam_selesai.split(':').map(Number);
+                    durasi = (eh + em/60) - (sh + sm/60);
+                }
+                if (!hargaPerJam || hargaPerJam === 0) {
+                    const priceMap = { 'Green Valley Course': 450000, 'Mountain View Course': 300000, 'Lakeside Course': 400000, 'Driving Range': 150000 };
+                    hargaPerJam = priceMap[booking.nama_lapangan] || 0;
+                }
+                if ((!totalHarga || totalHarga === 0) && hargaPerJam > 0 && durasi > 0) totalHarga = hargaPerJam * durasi;
+                const formattedHarga = hargaPerJam ? new Intl.NumberFormat('id-ID').format(hargaPerJam) : '-';
+                const formattedTotal = totalHarga ? new Intl.NumberFormat('id-ID').format(totalHarga) : '-';
+                const formattedDurasi = durasi ? durasi.toFixed(1) + ' jam' : '-';
+                let buktiHtml = '';
+                if (booking.bukti_pembayaran) {
+                    let pathImg = booking.bukti_pembayaran.replace(/\\/g, '/');
+                    if (!pathImg.startsWith('uploads/')) pathImg = 'uploads/' + pathImg.replace(/^\/+/, '');
+                    const imgUrl = `${window.location.origin}/${pathImg}`;
+                    buktiHtml = `<div class="detail-item" style="grid-column: span 3;"><div class="detail-label">Bukti Pembayaran</div><div id="bukti-container-${booking.id}"><img src="${imgUrl}" alt="Bukti Pembayaran" class="proof-image" onerror="document.getElementById('bukti-container-${booking.id}').innerHTML='<p class=\\'text-red-500 mt-2\\'>File bukti tidak ditemukan. <a href=\\'${imgUrl}\\' target=\\'_blank\\' class=\\'underline\\'>Klik untuk lihat</a></p>';"><a href="${imgUrl}" target="_blank" class="text-xs text-blue-600 mt-1 inline-block">Lihat Fullscreen</a></div></div>`;
+                } else buktiHtml = `<div class="detail-item" style="grid-column: span 3;"><div class="detail-label">Bukti Pembayaran</div><p class="text-gray-500 italic">Belum diupload</p></div>`;
+                
+                // ========== TAMBAHKAN ALASAN PENOLAKAN JIKA DITOLAK ==========
+                let alasanHtml = '';
+                if (booking.status_booking === 'ditolak' && booking.alasan_penolakan) {
+                    alasanHtml = `<div class="detail-item" style="grid-column: span 3; background: #fee2e2; border-color: #fecaca;"><div class="detail-label text-red-700">Alasan Penolakan</div><div class="detail-value text-red-800">${booking.alasan_penolakan}</div></div>`;
+                }
+                
+                let receiptButtonHtml = '';
+                if (booking.status_booking === 'disetujui' && booking.status_pembayaran === 'lunas') {
+                    receiptButtonHtml = `<div class="receipt-btn"><button onclick="showReceiptModal(${JSON.stringify(booking).replace(/"/g, '&quot;')})">Lihat Struk Pembayaran</button></div>`;
+                }
+                Swal.fire({
+                    title: `Detail Booking - ${booking.kode_booking || '-'}`,
+                    html: `<div class="detail-grid"><div class="detail-item"><div class="detail-label">Kode Booking</div><div class="detail-value">${booking.kode_booking || '-'}</div></div><div class="detail-item"><div class="detail-label">Status Booking</div><div class="detail-value"><span class="status-badge status-${booking.status_booking || 'pending'}">${booking.status_booking || '-'}</span></div></div><div class="detail-item"><div class="detail-label">Status Pembayaran</div><div class="detail-value"><span class="status-badge ${booking.status_pembayaran === 'lunas' ? 'status-paid' : (booking.status_pembayaran === 'ditolak' ? 'status-rejected' : 'status-pending')}">${booking.status_pembayaran || '-'}</span></div></div><div class="detail-item"><div class="detail-label">Lapangan</div><div class="detail-value">${booking.nama_lapangan || '-'}</div></div><div class="detail-item"><div class="detail-label">Tanggal</div><div class="detail-value">${tanggal}</div></div><div class="detail-item"><div class="detail-label">Jam</div><div class="detail-value">${booking.jam_mulai ? booking.jam_mulai.substring(0,5) : '-'} - ${booking.jam_selesai ? booking.jam_selesai.substring(0,5) : '-'}</div></div><div class="detail-item"><div class="detail-label">Durasi</div><div class="detail-value">${formattedDurasi}</div></div><div class="detail-item"><div class="detail-label">Harga per Jam</div><div class="detail-value">Rp ${formattedHarga}</div></div><div class="detail-item"><div class="detail-label">Total Harga</div><div class="detail-value font-bold text-green-700">Rp ${formattedTotal}</div></div>${buktiHtml}${alasanHtml}</div>${receiptButtonHtml}`,
+                    showConfirmButton: true, confirmButtonText: 'Tutup', confirmButtonColor: '#111827', width: '900px',
+                    didOpen: () => { if (!document.getElementById('detail-style')) { const style = document.createElement('style'); style.id = 'detail-style'; style.innerHTML = `.detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin: 1rem 0; text-align: left; }.detail-item { background: #f9fafc; padding: 0.6rem 0.8rem; border-radius: 0.5rem; border: 1px solid #e9eef2; }.detail-label { font-size: 0.65rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 0.2rem; }.detail-value { font-weight: 600; color: #1e293b; word-break: break-word; font-size: 0.85rem; }.proof-image { max-width: 100%; max-height: 280px; border-radius: 0.5rem; border: 1px solid #d1d9e2; margin-top: 0.5rem; }.status-pending { background: #fef9e7; color: #b45b0a; border-color: #fde68a; }.status-approved { background: #e3f7ec; color: #0b6e4f; border-color: #b7e4c7; }.status-rejected { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }.status-paid { background: #e3f7ec; color: #0b6e4f; border-color: #b7e4c7; }.receipt-btn { margin-top: 1rem; text-align: center; }.receipt-btn button { background-color: #111827; color: white; padding: 0.6rem 1.2rem; border-radius: 2rem; font-weight: 500; border: none; cursor: pointer; transition: all 0.2s; }.receipt-btn button:hover { background-color: #1F2937; transform: translateY(-2px); }`; document.head.appendChild(style); } }
+                });
+            } catch (error) { Swal.close(); Swal.fire('Gagal!', error.message, 'error'); }
+        };
+        
+        // ==================== FUNGSI STRUK MODAL + DOWNLOAD PDF ====================
+        window.showReceiptModal = function(booking) {
+            let userName = 'Member';
+            const userData = localStorage.getItem('user');
+            if (userData) { try { const user = JSON.parse(userData); userName = user.name; } catch(e) {} }
+            let tanggal = booking.tanggal || '-';
+            if (tanggal.includes('T')) tanggal = tanggal.split('T')[0];
+            if (tanggal.includes('-')) { const parts = tanggal.split('-'); if (parts.length === 3) tanggal = `${parts[2]}/${parts[1]}/${parts[0]}`; }
+            let hargaPerJam = booking.harga_per_jam || 0;
+            let totalHarga = booking.total_harga || 0;
+            let durasi = 0;
+            if (booking.jam_mulai && booking.jam_selesai) {
+                const [sh, sm] = booking.jam_mulai.split(':').map(Number);
+                const [eh, em] = booking.jam_selesai.split(':').map(Number);
+                durasi = (eh + em/60) - (sh + sm/60);
+            }
+            if (!hargaPerJam || hargaPerJam === 0) {
+                const priceMap = { 'Green Valley Course': 450000, 'Mountain View Course': 300000, 'Lakeside Course': 400000, 'Driving Range': 150000 };
+                hargaPerJam = priceMap[booking.nama_lapangan] || 0;
+            }
+            if ((!totalHarga || totalHarga === 0) && hargaPerJam > 0 && durasi > 0) totalHarga = hargaPerJam * durasi;
+            const formattedHarga = new Intl.NumberFormat('id-ID').format(hargaPerJam);
+            const formattedTotal = new Intl.NumberFormat('id-ID').format(totalHarga);
+            
+            const receiptHtml = `
+                <div class="receipt-container" id="receipt-to-pdf">
+                    <div class="receipt-header">
+                        <h2>STRUK PEMBAYARAN</h2>
+                        <p>TeeTime Golf Booking</p>
+                    </div>
+                    <div class="receipt-item"><span>Kode Booking:</span><strong>${booking.kode_booking}</strong></div>
+                    <div class="receipt-item"><span>Nama:</span><span>${userName}</span></div>
+                    <div class="receipt-item"><span>Lapangan:</span><span>${booking.nama_lapangan}</span></div>
+                    <div class="receipt-item"><span>Tanggal:</span><span>${tanggal}</span></div>
+                    <div class="receipt-item"><span>Jam:</span><span>${booking.jam_mulai?.substring(0,5)} - ${booking.jam_selesai?.substring(0,5)}</span></div>
+                    <div class="receipt-item"><span>Harga/Jam:</span><span>Rp ${formattedHarga}</span></div>
+                    <div class="receipt-total receipt-item"><span>TOTAL:</span><strong>Rp ${formattedTotal}</strong></div>
+                    <div class="receipt-footer">Tunjukan struk ini ke petugas<br>Terima kasih</div>
+                </div>
+                <div class="receipt-actions">
+                    <button id="download-pdf-btn">Download PDF</button>
+                </div>
+            `;
+            
+            Swal.fire({
+                title: 'Struk Pembayaran',
+                html: receiptHtml,
+                showConfirmButton: false,
+                showCancelButton: true,
+                cancelButtonText: 'Tutup',
+                cancelButtonColor: '#64748b',
+                didOpen: () => {
+                    document.getElementById('download-pdf-btn').addEventListener('click', () => {
+                        const element = document.getElementById('receipt-to-pdf');
+                        const opt = {
+                            margin:        [0.5, 0.5, 0.5, 0.5],
+                            filename:     `Struk_${booking.kode_booking}.pdf`,
+                            image:        { type: 'jpeg', quality: 0.98 },
+                            html2canvas:  { scale: 2, letterRendering: true },
+                            jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+                        };
+                        html2pdf().set(opt).from(element).save();
+                    });
+                }
+            });
+        };
+        
+        // ==================== ULASAN ====================
+        window.reviewBooking = async function(kodeBooking) {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`/api/bookings/kode/${kodeBooking}`, { headers: { 'Authorization': `Bearer ${token}` } });
+                const data = await response.json();
+                if (!data.success) throw new Error(data.message || 'Gagal mengambil data booking');
+                const booking = data.data;
+                const lapangId = booking.id_fasilitas;
+                const lapangName = booking.nama_lapangan;
+                const { value: formValues } = await Swal.fire({
+                    title: `Beri Ulasan untuk ${lapangName}`,
+                    html: `<div class="text-left"><label class="block text-sm font-medium text-gray-700 mb-1">Rating (1-5 bintang)</label><div id="rating-stars" class="flex justify-center mb-4 space-x-2 text-3xl cursor-pointer"><i class="far fa-star" data-rating="1"></i><i class="far fa-star" data-rating="2"></i><i class="far fa-star" data-rating="3"></i><i class="far fa-star" data-rating="4"></i><i class="far fa-star" data-rating="5"></i></div><input type="hidden" id="rating-value" value="0"><label class="block text-sm font-medium text-gray-700 mb-1">Komentar</label><textarea id="komentar" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-gray-400 focus:border-gray-400" placeholder="Tulis pengalaman Anda bermain di lapangan ini..."></textarea></div>`,
+                    focusConfirm: false, showCancelButton: true, confirmButtonText: 'Kirim Ulasan', cancelButtonText: 'Batal', confirmButtonColor: '#111827',
+                    preConfirm: () => { const rating = document.getElementById('rating-value').value; const komentar = document.getElementById('komentar').value; if (rating == 0) { Swal.showValidationMessage('Pilih rating terlebih dahulu'); return false; } if (!komentar.trim()) { Swal.showValidationMessage('Komentar tidak boleh kosong'); return false; } return { rating: parseInt(rating), komentar: komentar.trim() }; },
+                    didOpen: () => { const stars = document.querySelectorAll('#rating-stars i'); const ratingInput = document.getElementById('rating-value'); stars.forEach(star => { star.addEventListener('mouseenter', function() { const rating = parseInt(this.dataset.rating); stars.forEach((s, idx) => { if (idx < rating) s.className = 'fas fa-star text-yellow-500'; else s.className = 'far fa-star text-gray-400'; }); }); star.addEventListener('mouseleave', function() { const currentRating = parseInt(ratingInput.value); stars.forEach((s, idx) => { if (idx < currentRating) s.className = 'fas fa-star text-yellow-500'; else s.className = 'far fa-star text-gray-400'; }); }); star.addEventListener('click', function() { const rating = parseInt(this.dataset.rating); ratingInput.value = rating; stars.forEach((s, idx) => { if (idx < rating) s.className = 'fas fa-star text-yellow-500'; else s.className = 'far fa-star text-gray-400'; }); }); }); }
+                });
+                if (formValues) {
+                    const submitRes = await fetch('/api/ulasan', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ lapang_id: lapangId, rating: formValues.rating, komentar: formValues.komentar }) });
+                    const submitData = await submitRes.json();
+                    if (submitData.success) Swal.fire('Berhasil!', 'Terima kasih atas ulasan Anda.', 'success');
+                    else Swal.fire('Gagal', submitData.message, 'error');
+                }
+            } catch (error) { console.error(error); Swal.fire('Error', error.message, 'error'); }
+        };
+        
+        // ==================== FUNGSI LAINNYA ====================
+        window.payBooking = function(kode) { window.location.href = `/payment-instruction?kode=${kode}`; };
+        window.viewPayment = function(kode) { window.location.href = `/payment-status?kode=${kode}`; };
+        window.cancelBooking = async function(id) {
+            if (!confirm('Apakah Anda yakin ingin membatalkan booking ini?')) return;
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`/api/bookings/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+                const data = await response.json();
+                if (data.success) { alert('Booking berhasil dibatalkan'); loadBookings(); } else alert('Gagal membatalkan booking: ' + data.message);
+            } catch (error) { console.error(error); alert('Terjadi kesalahan saat membatalkan booking'); }
+        };
+        
+        function setupProfileDropdown() {
+            const profileButton = document.getElementById('profileButton');
+            const profileMenu = document.getElementById('profileMenu');
+            const profileContainer = document.getElementById('profileContainer');
+            if (profileButton) { profileButton.addEventListener('click', function(e) { e.stopPropagation(); profileMenu.classList.toggle('show'); }); }
+            document.addEventListener('click', function(e) { if (profileContainer && !profileContainer.contains(e.target)) profileMenu.classList.remove('show'); });
+            const logoutButton = document.getElementById('logoutButton');
+            const mobileLogout = document.getElementById('mobileLogout');
+            const logoutHandler = () => { if (confirm('Yakin ingin logout?')) { localStorage.removeItem('token'); localStorage.removeItem('user'); window.location.href = '/'; } };
+            if (logoutButton) logoutButton.addEventListener('click', logoutHandler);
+            if (mobileLogout) mobileLogout.addEventListener('click', logoutHandler);
+        }
+        
+        window.loadBookings = loadBookings;
+    </script>
+</body>
+</html>

@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Fasilitas | Tee Time Golf</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <base href="/">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap');
+        * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+
+        /* Sidebar transitions */
+        .sidebar-item {
+            transition: all 0.2s ease;
+        }
+        .sidebar-item.active {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-weight: 500;
+        }
+        .sidebar-item:not(.active):hover {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* Stats cards */
+        .stat-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+
+        /* Badges */
+        .badge-active {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        .badge-inactive {
+            background-color: #f1f5f9;
+            color: #475569;
+        }
+        .badge-18hole {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+        .badge-9hole {
+            background-color: #ede9fe;
+            color: #5b21b6;
+        }
+        .badge-driving {
+            background-color: #fed7aa;
+            color: #b45309;
+        }
+
+        /* Form elements */
+        .form-input {
+            @apply w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all;
+        }
+
+        .btn-primary {
+            @apply px-4 py-2 bg-slate-900 text-white text-sm font-medium rounded-lg hover:bg-slate-800 transition shadow-sm;
+        }
+        .btn-danger {
+            @apply px-4 py-2 bg-rose-50 text-rose-700 text-sm font-medium rounded-lg hover:bg-rose-100 transition;
+        }
+        .btn-secondary {
+            @apply px-4 py-2 bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition;
+        }
+
+        /* Loading spinner */
+        .loading-spinner {
+            border: 3px solid #e2e8f0;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Modal */
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        /* Table row hover */
+        .table-row-hover:hover {
+            background-color: #fafcff;
+        }
+
+        /* Golf icon */
+        .golf-icon {
+            width: 40px;
+            height: 40px;
+            background: #0f172a;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] antialiased">
+
+    <!-- Loading Spinner -->
+    <div id="loading" class="fixed inset-0 bg-white/95 backdrop-blur-sm flex items-center justify-center z-50">
+        <div class="text-center">
+            <div class="loading-spinner mx-auto mb-4"></div>
+            <p class="text-slate-600 text-sm font-medium">Loading fasilitas...</p>
+        </div>
+    </div>
+
+    <!-- ========== SIDEBAR (Minimalist White) ========== -->
+    <aside class="fixed inset-y-0 left-0 w-64 bg-white border-r border-slate-200 hidden md:block z-20 shadow-sm">
+        <!-- Logo area -->
+        <div class="flex items-center px-6 h-16 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-golf-ball text-white text-sm"></i>
+                </div>
+                <div>
+                    <h1 class="text-slate-800 font-semibold text-lg tracking-tight">Tee Time</h1>
+                    <p class="text-slate-400 text-[11px] leading-tight">Admin Panel</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="px-3 py-5">
+            <div class="space-y-1">
+                <a href="index.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-tachometer-alt w-5"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="users.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-users w-5"></i>
+                    <span>Users</span>
+                </a>
+                <a href="bookings.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-calendar-alt w-5"></i>
+                    <span>Booking</span>
+                </a>
+                <a href="fasilitas.html" class="sidebar-item active flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 text-sm font-medium">
+                    <i class="fas fa-flag w-5"></i>
+                    <span>Lapangan</span>
+                    <span id="fasilitasCountBadge" class="ml-auto text-[11px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-full"></span>
+                </a>
+                </a>
+                    <a href="logs.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-history w-5"></i>
+                    <span>Logs</span>
+                </a>
+                <a href="laporan.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-chart-bar w-5"></i>
+                    <span>Laporan</span>
+                </a>
+            </div>
+
+            <div class="my-6 border-t border-slate-100"></div>
+
+            <!-- Fasilitas Stats Sidebar -->
+            <div class="px-3">
+                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Fasilitas Stats</p>
+                <div class="space-y-2.5">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">Total</span>
+                        <span id="sidebarTotalFasilitas" class="text-slate-700 font-medium">0</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">Aktif</span>
+                        <span id="sidebarActiveFasilitas" class="text-slate-700 font-medium">0</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">18 Hole</span>
+                        <span id="sidebarHole18" class="text-slate-700 font-medium">0</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Footer Sidebar -->
+        <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-slate-100">
+            <p class="text-slate-400 text-[11px] text-center">Tee Time Golf v2.0</p>
+        </div>
+    </aside>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <div class="md:ml-64 min-h-screen flex flex-col">
+        <!-- Top Navigation -->
+        <header class="bg-white/80 backdrop-blur-sm sticky top-0 z-10 border-b border-slate-200">
+            <div class="flex items-center justify-between px-6 py-3.5">
+                <div>
+                    <h1 class="text-xl font-semibold text-slate-800 tracking-tight">Manajemen Fasilitas</h1>
+                    <p class="text-slate-500 text-xs mt-0.5">Kelola data lapangan golf & fasilitas</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button id="addFasilitasBtn" class="btn-primary flex items-center gap-2">
+                        <i class="fas fa-plus text-xs"></i>
+                        <span>Tambah Fasilitas</span>
+                    </button>
+                    <button id="logoutBtn" class="flex items-center gap-2 px-3.5 py-1.8 bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition shadow-sm">
+                        <i class="fas fa-sign-out-alt text-slate-500 text-xs"></i>
+                        <span>Keluar</span>
+                    </button>
+                    <button id="mobileMenuBtn" class="md:hidden p-2 text-slate-600 rounded-lg hover:bg-slate-100">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search & Filter Bar -->
+            <div class="px-6 pb-4">
+                <div class="flex flex-col md:flex-row md:items-center md:space-x-4 space-y-3 md:space-y-0">
+                    <!-- Search -->
+                    <div class="relative flex-1">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                            <i class="fas fa-search text-slate-400 text-sm"></i>
+                        </div>
+                        <input type="text" 
+                               id="searchInput"
+                               class="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400"
+                               placeholder="Cari fasilitas berdasarkan nama atau jenis...">
+                    </div>
+
+                    <!-- Status Filter -->
+                    <div class="flex items-center space-x-2">
+                        <button data-status="all" class="status-filter-btn px-3.5 py-1.5 bg-slate-100 text-slate-700 rounded-lg text-xs font-medium hover:bg-slate-200 transition">Semua</button>
+                        <button data-status="active" class="status-filter-btn px-3.5 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-medium hover:bg-emerald-100">Aktif</button>
+                        <button data-status="inactive" class="status-filter-btn px-3.5 py-1.5 bg-slate-100 text-slate-600 rounded-lg text-xs font-medium hover:bg-slate-200">Nonaktif</button>
+                    </div>
+
+                    <!-- Jenis Filter -->
+                    <div class="relative">
+                        <select id="jenisFilter" class="appearance-none bg-slate-50 border border-slate-200 rounded-lg pl-3 pr-8 py-1.5 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400">
+                            <option value="">Semua Jenis</option>
+                            <option value="18 hole">18 Hole</option>
+                            <option value="9 hole">9 Hole</option>
+                            <option value="driving range">Driving Range</option>
+                        </select>
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
+                            <i class="fas fa-chevron-down text-slate-400 text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 p-6 lg:p-8">
+            <!-- Stats Cards - Clean Minimal -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+                <div class="stat-card bg-white rounded-xl border border-slate-200 p-5">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-flag text-slate-600 text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-slate-500 text-xs uppercase font-medium">Total Fasilitas</p>
+                            <p id="totalFasilitas" class="text-2xl font-bold text-slate-800">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card bg-white rounded-xl border border-slate-200 p-5">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-check-circle text-emerald-600 text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-slate-500 text-xs uppercase font-medium">Fasilitas Aktif</p>
+                            <p id="activeFasilitas" class="text-2xl font-bold text-slate-800">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card bg-white rounded-xl border border-slate-200 p-5">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-golf-ball text-blue-600 text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-slate-500 text-xs uppercase font-medium">18 Hole</p>
+                            <p id="hole18Count" class="text-2xl font-bold text-slate-800">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fasilitas Table Card -->
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                <!-- Table Header -->
+                <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-semibold text-slate-800">Daftar Fasilitas</h2>
+                        <p class="text-xs text-slate-400" id="tableSummary">Memuat data fasilitas...</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="refreshBtn" class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-lg transition">
+                            <i class="fas fa-redo-alt text-sm"></i>
+                        </button>
+                        <div class="relative">
+                            <select id="sortFilter" class="appearance-none bg-slate-50 border border-slate-200 rounded-lg pl-3 pr-8 py-1.5 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400">
+                                <option value="newest">Terbaru</option>
+                                <option value="oldest">Terlama</option>
+                                <option value="name_asc">Nama A-Z</option>
+                                <option value="name_desc">Nama Z-A</option>
+                                <option value="price_asc">Harga Terendah</option>
+                                <option value="price_desc">Harga Tertinggi</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
+                                <i class="fas fa-sort text-slate-400 text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div id="loadingState" class="p-12 text-center">
+                    <div class="loading-spinner mx-auto mb-4"></div>
+                    <p class="text-slate-600 text-sm">Memuat data fasilitas...</p>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="hidden p-12 text-center">
+                    <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-flag text-slate-400 text-xl"></i>
+                    </div>
+                    <h3 class="text-slate-700 font-medium mb-1">Belum ada fasilitas</h3>
+                    <p class="text-slate-500 text-sm mb-5">Mulai dengan menambahkan fasilitas pertama.</p>
+                    <button id="addFirstFasilitasBtn" class="btn-primary flex items-center gap-2 mx-auto">
+                        <i class="fas fa-plus text-xs"></i> Tambah Fasilitas
+                    </button>
+                </div>
+
+                <!-- Fasilitas Table -->
+                <div id="fasilitasTableContainer" class="hidden overflow-x-auto">
+                    <table class="w-full min-w-max">
+                        <thead>
+                            <tr class="text-left text-slate-500 text-xs border-b border-slate-100">
+                                <th class="px-6 py-3 font-medium">Nama Lapangan</th>
+                                <th class="px-6 py-3 font-medium">Jenis</th>
+                                <th class="px-6 py-3 font-medium">Harga per Jam</th>
+                                <th class="px-6 py-3 font-medium">Status</th>
+                                <th class="px-6 py-3 font-medium">Dibuat</th>
+                                <th class="px-6 py-3 font-medium text-right">Aksi</th>
+                             </tr>
+                        </thead>
+                        <tbody id="fasilitasTableBody" class="divide-y divide-slate-100">
+                            <!-- JS will populate -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="border-t border-slate-200 bg-white py-3.5 px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center text-xs text-slate-400">
+                <p>© 2025 Tee Time Golf Management System • Fasilitas Management</p>
+                <div class="flex items-center gap-3 mt-2 md:mt-0">
+                    <span>Last updated: <span id="lastUpdated">-</span></span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ========== MOBILE MENU (minimal & matching) ========== -->
+    <div id="mobileMenu" class="md:hidden fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="document.getElementById('mobileMenu').classList.add('hidden')"></div>
+        <div class="absolute left-0 top-0 bottom-0 w-72 bg-white shadow-xl flex flex-col">
+            <div class="p-5 border-b border-slate-100 flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-golf-ball text-white text-sm"></i>
+                    </div>
+                    <span class="font-semibold text-slate-800">Tee Time</span>
+                </div>
+                <button onclick="document.getElementById('mobileMenu').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <nav class="flex-1 p-4">
+                <div class="space-y-1">
+                    <a href="index.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 rounded-lg hover:bg-slate-50">
+                        <i class="fas fa-tachometer-alt w-5"></i> Dashboard
+                    </a>
+                    <a href="users.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 rounded-lg hover:bg-slate-50">
+                        <i class="fas fa-users w-5"></i> Manajemen User
+                    </a>
+                    <a href="bookings.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 rounded-lg hover:bg-slate-50">
+                        <i class="fas fa-calendar-alt w-5"></i> Manajemen Booking
+                    </a>
+                    <a href="fasilitas.html" class="flex items-center gap-3 px-4 py-3 bg-slate-50 text-slate-800 rounded-lg font-medium">
+                        <i class="fas fa-flag w-5"></i> Manajemen Fasilitas
+                    </a>
+                </div>
+                <div class="mt-6 pt-5 border-t border-slate-100">
+                    <div id="mobileUserInfo" class="flex items-center gap-3 px-2 py-2">
+                        <div class="w-9 h-9 bg-slate-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user-circle text-slate-500"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm font-medium text-slate-700">Loading...</p>
+                            <p class="text-xs text-slate-400">Admin</p>
+                        </div>
+                    </div>
+                    <button id="mobileLogoutBtn" class="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50">
+                        <i class="fas fa-sign-out-alt text-slate-500"></i> Logout
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </div>
+
+    <!-- ========== MODALS (preserved structure, minimalist styling) ========== -->
+    <!-- Add Fasilitas Modal -->
+    <div id="addFasilitasModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="modal-content w-full max-w-2xl">
+                <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="golf-icon">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-semibold text-slate-800">Tambah Fasilitas Baru</h3>
+                            <p class="text-xs text-slate-400">Tambahkan lapangan baru ke sistem</p>
+                        </div>
+                    </div>
+                    <button type="button" class="modal-close text-slate-400 hover:text-slate-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="addFasilitasForm" class="px-6 py-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Nama Lapangan *</label>
+                                <input type="text" name="nama_lapangan" class="form-input" placeholder="Misal: Lapangan Utama" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Jenis Lapangan *</label>
+                                <select name="jenis" class="form-input" required>
+                                    <option value="">Pilih Jenis</option>
+                                    <option value="18 hole">18 Hole (Full Course)</option>
+                                    <option value="9 hole">9 Hole (Half Course)</option>
+                                    <option value="driving range">Driving Range</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Harga per Jam (Rp) *</label>
+                                <input type="number" name="harga_per_jam" class="form-input" placeholder="250000" min="0" step="1000" required>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Deskripsi</label>
+                                <textarea name="deskripsi" class="form-input" rows="3" placeholder="Deskripsi fasilitas..."></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">URL Gambar</label>
+                                <input type="url" name="gambar" class="form-input" placeholder="https://example.com/image.jpg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Status</label>
+                                <div class="flex space-x-4">
+                                    <label class="flex items-center gap-1.5">
+                                        <input type="radio" name="status" value="active" class="text-slate-900" checked>
+                                        <span class="text-sm">Aktif</span>
+                                    </label>
+                                    <label class="flex items-center gap-1.5">
+                                        <input type="radio" name="status" value="inactive" class="text-slate-900">
+                                        <span class="text-sm">Nonaktif</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex justify-end gap-3">
+                        <button type="button" class="btn-secondary cancel-btn">Batal</button>
+                        <button type="submit" class="btn-primary flex items-center gap-1">
+                            <span id="addButtonText">Simpan Fasilitas</span>
+                            <span id="addButtonLoading" class="hidden"><i class="fas fa-spinner fa-spin"></i></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Fasilitas Modal -->
+    <div id="editFasilitasModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="modal-content w-full max-w-2xl">
+                <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="golf-icon">
+                            <i class="fas fa-edit"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-semibold text-slate-800">Edit Fasilitas</h3>
+                            <p class="text-xs text-slate-400">Ubah informasi lapangan</p>
+                        </div>
+                    </div>
+                    <button type="button" class="modal-close text-slate-400 hover:text-slate-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="editFasilitasForm" class="px-6 py-5">
+                    <input type="hidden" id="editFasilitasId" name="id">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Nama Lapangan *</label>
+                                <input type="text" id="editNamaLapangan" name="nama_lapangan" class="form-input" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Jenis Lapangan *</label>
+                                <select id="editJenis" name="jenis" class="form-input" required>
+                                    <option value="">Pilih Jenis</option>
+                                    <option value="18 hole">18 Hole</option>
+                                    <option value="9 hole">9 Hole</option>
+                                    <option value="driving range">Driving Range</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Harga per Jam (Rp) *</label>
+                                <input type="number" id="editHargaPerJam" name="harga_per_jam" class="form-input" min="0" step="1000" required>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Deskripsi</label>
+                                <textarea id="editDeskripsi" name="deskripsi" class="form-input" rows="3"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">URL Gambar</label>
+                                <input type="url" id="editGambar" name="gambar" class="form-input">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Status</label>
+                                <div class="flex space-x-4">
+                                    <label class="flex items-center gap-1.5">
+                                        <input type="radio" id="editStatusActive" name="status" value="active" class="text-slate-900">
+                                        <span class="text-sm">Aktif</span>
+                                    </label>
+                                    <label class="flex items-center gap-1.5">
+                                        <input type="radio" id="editStatusInactive" name="status" value="inactive" class="text-slate-900">
+                                        <span class="text-sm">Nonaktif</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex justify-end gap-3">
+                        <button type="button" class="btn-secondary cancel-btn">Batal</button>
+                        <button type="submit" class="btn-primary flex items-center gap-1">
+                            <span id="editButtonText">Update Fasilitas</span>
+                            <span id="editButtonLoading" class="hidden"><i class="fas fa-spinner fa-spin"></i></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="modal-content w-full max-w-md">
+                <div class="px-6 py-5 text-center">
+                    <div class="w-12 h-12 bg-rose-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-trash-alt text-rose-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-slate-800">Hapus Fasilitas</h3>
+                    <p class="text-slate-500 text-sm mt-1" id="deleteMessage">Konfirmasi penghapusan fasilitas ini?</p>
+                    <div id="deleteFasilitasInfo" class="mt-4 p-3 bg-slate-50 rounded-lg text-left">
+                        <!-- details will be injected -->
+                    </div>
+                    <div class="flex justify-center gap-3 mt-6">
+                        <button type="button" class="btn-secondary cancel-btn">Batal</button>
+                        <button id="confirmDeleteBtn" class="btn-danger flex items-center gap-1">
+                            <i class="fas fa-trash-alt text-xs"></i> Hapus
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toasts -->
+    <div id="successToast" class="hidden fixed top-4 right-4 z-50">
+        <div class="bg-emerald-500 text-white px-5 py-3 rounded-lg shadow-lg flex items-center gap-3 animate-slideIn">
+            <i class="fas fa-check-circle text-lg"></i>
+            <div><p class="font-medium text-sm" id="successMessage">Success</p><p class="text-emerald-100 text-xs">Operation completed</p></div>
+        </div>
+    </div>
+    <div id="errorToast" class="hidden fixed top-4 right-4 z-50">
+        <div class="bg-rose-500 text-white px-5 py-3 rounded-lg shadow-lg flex items-center gap-3 animate-slideIn">
+            <i class="fas fa-exclamation-circle text-lg"></i>
+            <div><p class="font-medium text-sm" id="errorMessage">Error</p><p class="text-rose-100 text-xs" id="errorDetail">Please try again</p></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/auth.js"></script>
+    <script src="/js/fasilitas.js"></script>
+    <script>
+        // Add animation style
+        const styleAnim = document.createElement('style');
+        styleAnim.textContent = `@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } } .animate-slideIn { animation: slideIn 0.3s ease-out; }`;
+        document.head.appendChild(styleAnim);
+
+        // Fallback loading hide
+        setTimeout(() => {
+            const loading = document.getElementById('loading');
+            if (loading) loading.style.display = 'none';
+        }, 2500);
+
+        // Mobile menu toggle
+        const mobileBtn = document.getElementById('mobileMenuBtn');
+        if (mobileBtn) {
+            mobileBtn.addEventListener('click', () => {
+                document.getElementById('mobileMenu')?.classList.remove('hidden');
+            });
+        }
+
+        // Modal close handlers (preserve existing logic but ensure closing works)
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.add('hidden');
+        }
+        document.querySelectorAll('.modal-close, .cancel-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                const modal = this.closest('[id$="Modal"]');
+                if (modal) modal.classList.add('hidden');
+            });
+        });
+        // Overlay click close for modals
+        document.querySelectorAll('.modal-content').forEach(content => {
+            const modal = content.closest('.fixed');
+            if (modal) {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) modal.classList.add('hidden');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

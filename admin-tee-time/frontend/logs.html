@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Aktivitas | Tee Time Golf</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <base href="/">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap');
+        * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+
+        .sidebar-item {
+            transition: all 0.2s ease;
+        }
+        .sidebar-item.active {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-weight: 500;
+        }
+        .sidebar-item:not(.active):hover {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .log-table-row {
+            transition: background-color 0.15s;
+        }
+        .log-table-row:hover {
+            background-color: #fafcff;
+        }
+
+        .badge-admin {
+            background-color: #ede9fe;
+            color: #5b21b6;
+        }
+        .badge-petugas {
+            background-color: #fed7aa;
+            color: #b45309;
+        }
+        .badge-user {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.6rem 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+
+        .btn-primary {
+            background-color: #0f172a;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: #1e293b;
+        }
+        .btn-secondary {
+            background-color: white;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .btn-secondary:hover {
+            background-color: #f8fafc;
+        }
+
+        .loading-spinner {
+            border: 3px solid #e2e8f0;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .pagination-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            background: transparent;
+            color: #4B5563;
+        }
+        .pagination-btn:hover:not(.disabled):not(.active) {
+            background-color: #F3F4F6;
+        }
+        .pagination-btn.active {
+            background-color: #111827;
+            color: white;
+        }
+        .pagination-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] antialiased">
+
+    <!-- Loading Overlay -->
+    <div id="loading" class="fixed inset-0 bg-white/95 backdrop-blur-sm flex items-center justify-center z-50">
+        <div class="text-center">
+            <div class="loading-spinner mx-auto mb-4"></div>
+            <p class="text-slate-600 text-sm font-medium">Loading log data...</p>
+        </div>
+    </div>
+
+    <!-- ========== SIDEBAR (sama persis dengan users.html) ========== -->
+    <!-- ========== SIDEBAR (Minimalist White) ========== -->
+    <aside class="fixed inset-y-0 left-0 w-64 bg-white border-r border-slate-200 hidden md:block z-20 shadow-sm">
+        <!-- Logo area -->
+        <div class="flex items-center px-6 h-16 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-golf-ball text-white text-sm"></i>
+                </div>
+                <div>
+                    <h1 class="text-slate-800 font-semibold text-lg tracking-tight">Tee Time</h1>
+                    <p class="text-slate-400 text-[11px] leading-tight">Admin Panel</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="px-3 py-5">
+            <div class="space-y-1">
+                <a href="index.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-tachometer-alt w-5"></i>
+                    <span>Dashboard</span>
+                </a>
+                 <a href="users.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-users w-5"></i>
+                    <span>Users</span>
+                </a>
+                <a href="bookings.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-calendar-alt w-5"></i>
+                    <span>Booking</span>
+                </a>
+                <a href="fasilitas.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-flag w-5"></i>
+                    <span>Lapangan</span>
+                </a>
+                <a href="logs.html" class="sidebar-item active flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 text-sm font-medium">
+                    <i class="fas fa-history w-5"></i>
+                    <span>Logs</span>
+                    <span id="userCountBadge" class="ml-auto text-[11px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-full"></span>
+                </a>
+                <a href="laporan.html" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 text-sm font-medium">
+                    <i class="fas fa-chart-bar w-5"></i>
+                    <span>Laporan</span>
+                </a>
+            </div>
+
+            <div class="my-6 border-t border-slate-100"></div>
+
+            <!-- Quick Stats -->
+            <div class="px-3">
+                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Statistik Users</p>
+                <div class="space-y-2.5">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">Total Users</span>
+                        <span id="sidebarTotalUsers" class="text-slate-700 font-medium">0</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">Admins</span>
+                        <span id="sidebarAdminCount" class="text-slate-700 font-medium">0</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">Active Today</span>
+                        <span class="text-slate-700 font-medium">—</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Footer Sidebar -->
+        <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-slate-100">
+            <p class="text-slate-400 text-[11px] text-center">Tee Time Golf v2.0</p>
+        </div>
+    </aside>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <div class="md:ml-64 min-h-screen flex flex-col">
+        <!-- Top Navigation Bar -->
+        <header class="bg-white/80 backdrop-blur-sm sticky top-0 z-10 border-b border-slate-200">
+            <div class="flex items-center justify-between px-6 py-3.5">
+                <div>
+                    <h1 class="text-xl font-semibold text-slate-800 tracking-tight">Log Aktivitas</h1>
+                    <p class="text-slate-500 text-xs mt-0.5">Semua aktivitas user, petugas, dan admin</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button id="logoutBtn" class="flex items-center gap-2 px-3.5 py-1.8 bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition shadow-sm">
+                        <i class="fas fa-sign-out-alt text-slate-500 text-xs"></i>
+                        <span>Keluar</span>
+                    </button>
+                    <button id="mobileMenuBtn" class="md:hidden p-2 text-slate-600 rounded-lg hover:bg-slate-100">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 p-6 lg:p-8">
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                <!-- Header -->
+                <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-semibold text-slate-800">Riwayat Aktivitas</h2>
+                        <p class="text-xs text-slate-400">Semua aksi tercatat secara realtime</p>
+                    </div>
+                    <button id="refreshBtn" class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-lg transition">
+                        <i class="fas fa-redo-alt text-sm"></i>
+                    </button>
+                </div>
+
+                <!-- Filter Bar -->
+                <div class="p-4 border-b border-slate-100 flex flex-wrap gap-3">
+                    <select id="filterRole" class="border rounded-lg px-3 py-2 text-sm bg-white">
+                        <option value="all">Semua Role</option>
+                        <option value="user">User</option>
+                        <option value="petugas">Petugas</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                    <input type="text" id="filterAction" placeholder="Cari aksi (contoh: login)" class="border rounded-lg px-3 py-2 text-sm w-64">
+                    <input type="date" id="filterStartDate" class="border rounded-lg px-3 py-2 text-sm">
+                    <span class="self-center">–</span>
+                    <input type="date" id="filterEndDate" class="border rounded-lg px-3 py-2 text-sm">
+                    <button id="searchBtn" class="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm hover:bg-slate-800 transition shadow-sm">🔍 Filter</button>
+                    <button id="resetBtn" class="border px-4 py-2 rounded-lg text-sm hover:bg-slate-50">Reset</button>
+                </div>
+
+                <!-- Loading State -->
+                <div id="loadingState" class="p-12 text-center">
+                    <div class="loading-spinner mx-auto mb-4"></div>
+                    <p class="text-slate-600 text-sm">Memuat data log...</p>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="hidden p-12 text-center">
+                    <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-history text-slate-400 text-xl"></i>
+                    </div>
+                    <h3 class="text-slate-700 font-medium mb-1">Tidak ada log ditemukan</h3>
+                    <p class="text-slate-500 text-sm">Coba ubah filter atau lakukan aktivitas terlebih dahulu.</p>
+                </div>
+
+                <!-- Tabel Log -->
+                <div id="logTableContainer" class="hidden overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="text-left text-slate-500 text-xs border-b border-slate-100">
+                                <th class="px-6 py-3 font-medium">Waktu</th>
+                                <th class="px-6 py-3 font-medium">User</th>
+                                <th class="px-6 py-3 font-medium">Role</th>
+                                <th class="px-6 py-3 font-medium">Aksi</th>
+                                <th class="px-6 py-3 font-medium">Detail</th>
+                                <th class="px-6 py-3 font-medium">IP Address</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logTableBody" class="divide-y divide-slate-100">
+                            <!-- JS akan mengisi -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div id="paginationContainer" class="hidden px-6 py-3 border-t border-slate-100 flex items-center justify-between text-sm">
+                    <div class="text-slate-500">
+                        Menampilkan <span id="showingStart">0</span>-<span id="showingEnd">0</span> dari <span id="totalItems">0</span> log
+                    </div>
+                    <div class="flex gap-1">
+                        <button id="prevPage" class="pagination-btn disabled" disabled><i class="fas fa-chevron-left"></i> Prev</button>
+                        <span id="pageNumbers" class="flex space-x-1"></span>
+                        <button id="nextPage" class="pagination-btn disabled" disabled>Next <i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="border-t border-slate-200 bg-white py-3.5 px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center text-xs text-slate-400">
+                <p>© 2025 Tee Time Golf Management System • Log Aktivitas</p>
+                <div class="flex items-center gap-3 mt-2 md:mt-0">
+                    <span>Real-time activity log</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Mobile Menu (sama persis) -->
+    <div id="mobileMenu" class="md:hidden fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="document.getElementById('mobileMenu').classList.add('hidden')"></div>
+        <div class="absolute left-0 top-0 bottom-0 w-72 bg-white shadow-xl flex flex-col">
+            <div class="p-5 border-b border-slate-100 flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-golf-ball text-white text-sm"></i>
+                    </div>
+                    <span class="font-semibold text-slate-800">Tee Time</span>
+                </div>
+                <button onclick="document.getElementById('mobileMenu').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <nav class="flex-1 p-4">
+                <div class="space-y-1">
+                    <a href="index.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 rounded-lg hover:bg-slate-50">
+                        <i class="fas fa-tachometer-alt w-5"></i> Dashboard
+                    </a>
+                    <a href="users.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 rounded-lg hover:bg-slate-50">
+                        <i class="fas fa-users w-5"></i> Users
+                    </a>
+                    <a href="bookings.html" class="flex items-center gap-3 px-4 py-3 text-slate-500 rounded-lg">
+                        <i class="fas fa-calendar-alt w-5"></i> Booking
+                    </a>
+                    <a href="fasilitas.html" class="flex items-center gap-3 px-4 py-3 text-slate-500 rounded-lg">
+                        <i class="fas fa-flag w-5"></i> Lapangan
+                    </a>
+                    <a href="logs.html" class="flex items-center gap-3 px-4 py-3 bg-slate-50 text-slate-800 rounded-lg font-medium">
+                        <i class="fas fa-history w-5"></i> Log Aktivitas
+                    </a>
+                </div>
+                <div class="mt-6 pt-5 border-t border-slate-100">
+                    <div id="mobileUserInfo" class="flex items-center gap-3 px-2 py-2">
+                        <div class="w-9 h-9 bg-slate-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user-circle text-slate-500"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm font-medium text-slate-700">Loading...</p>
+                            <p class="text-xs text-slate-400">Admin</p>
+                        </div>
+                    </div>
+                    <button id="mobileLogoutBtn" class="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50">
+                        <i class="fas fa-sign-out-alt text-slate-500"></i> Logout
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/logs.js"></script>
+    <script>
+        setTimeout(() => {
+            const loading = document.getElementById('loading');
+            if (loading) loading.style.display = 'none';
+        }, 1000);
+
+        const mobileBtn = document.getElementById('mobileMenuBtn');
+        if (mobileBtn) {
+            mobileBtn.addEventListener('click', () => {
+                document.getElementById('mobileMenu')?.classList.remove('hidden');
+            });
+        }
+
+        const logoutHandler = () => {
+            if (confirm('Yakin ingin logout?')) {
+                localStorage.removeItem('admin_token');
+                localStorage.removeItem('admin_user');
+                window.location.href = 'login.html';
+            }
+        };
+        document.getElementById('logoutBtn')?.addEventListener('click', logoutHandler);
+        document.getElementById('mobileLogoutBtn')?.addEventListener('click', logoutHandler);
+    </script>
+</body>
+</html>

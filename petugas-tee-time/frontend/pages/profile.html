@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil Petugas - Tee Time Golf</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        /* Sidebar fixed */
+        .sidebar-fixed {
+            position: fixed;
+            top: 73px;
+            left: 0;
+            width: 16rem;
+            height: calc(100vh - 73px);
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #1e4a2f #e8f0e9;
+            z-index: 30;
+        }
+        .sidebar-fixed::-webkit-scrollbar {
+            width: 6px;
+        }
+        .sidebar-fixed::-webkit-scrollbar-track {
+            background: #e8f0e9;
+        }
+        .sidebar-fixed::-webkit-scrollbar-thumb {
+            background-color: #1e4a2f;
+            border-radius: 10px;
+        }
+        
+        /* Main content dengan margin left */
+        .main-with-sidebar {
+            margin-left: 16rem;
+            width: calc(100% - 16rem);
+        }
+        
+        /* Menu item active */
+        .menu-item.active {
+            background: linear-gradient(90deg, rgba(30, 74, 47, 0.08) 0%, rgba(30, 74, 47, 0.02) 100%);
+            border-left: 4px solid #1e4a2f;
+            color: #1e4a2f;
+            font-weight: 600;
+            background-color: #e9f3ef;
+        }
+        
+        /* Profile card */
+        .profile-card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9eef2;
+            overflow: hidden;
+        }
+        
+        .profile-header {
+            background: linear-gradient(135deg, #1e4a2f 0%, #0a2f1f 100%);
+            padding: 2rem;
+            color: white;
+        }
+        
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid rgba(255,255,255,0.3);
+            margin-bottom: 1rem;
+        }
+        
+        .profile-field {
+            @apply flex items-center p-4 border-b border-gray-100 last:border-0;
+        }
+        
+        .profile-label {
+            @apply w-32 text-sm text-gray-500;
+        }
+        
+        .profile-value {
+            @apply flex-1 font-medium text-gray-800;
+        }
+        
+        /* Form input */
+        .form-input {
+            width: 100%;
+            padding: 0.5rem 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #1e4a2f;
+            box-shadow: 0 0 0 3px rgba(30, 74, 47, 0.1);
+        }
+        .form-input:disabled {
+            background: #f8fafc;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+    <div class="min-h-screen">
+        <!-- Navbar -->
+        <nav class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-40">
+            <div class="px-6 py-3 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <img src="../assets/logo-golf.png" alt="Logo Golf" class="h-10 w-auto">
+                    <span class="font-semibold text-gray-800 text-lg hidden sm:inline">Sistem Petugas Tee Time</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-right">
+                        <div id="userName" class="font-semibold text-gray-800 text-sm"></div>
+                        <div id="userEmail" class="text-xs text-gray-500"></div>
+                        <div id="userRole" class="text-xs text-[#1e4a2f] font-medium"></div>
+                    </div>
+                    <button id="logoutBtn" class="flex items-center gap-2 px-4 py-2 text-sm text-white bg-red-600 hover:bg-red-700 rounded-lg transition-all shadow-sm hover:shadow-md">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span class="hidden sm:inline">Logout</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Sidebar Fixed -->
+        <aside class="sidebar-fixed bg-white border-r border-gray-200 shadow-sm hidden md:block">
+            <div class="p-4">
+                <div class="mb-6 px-3">
+                    <p class="text-xs uppercase tracking-wider text-gray-400 font-semibold">Menu Utama</p>
+                </div>
+                <div class="space-y-1 px-2">
+                    <a href="dashboard.html" class="menu-item flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-50 rounded-lg transition-all">
+                        <i class="fas fa-tachometer-alt w-5 text-gray-500"></i>
+                        <span class="text-sm">Dashboard</span>
+                    </a>
+                    <a href="verifikasi.html" class="menu-item flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-50 rounded-lg transition-all">
+                        <i class="fas fa-clipboard-list w-5 text-gray-500"></i>
+                        <span class="text-sm">Verifikasi Booking</span>
+                    </a>
+                    <a href="riwayat.html" class="menu-item flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-50 rounded-lg transition-all">
+                        <i class="fas fa-history w-5 text-gray-500"></i>
+                        <span class="text-sm">Riwayat Verifikasi</span>
+                    </a>
+                    <div class="border-t border-gray-200 my-4"></div>
+                    <a href="#" class="menu-item active flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-50 rounded-lg transition-all">
+                        <i class="fas fa-user-circle w-5 text-gray-500"></i>
+                        <span class="text-sm">Profil Petugas</span>
+                    </a>
+                    <a href="panduan.html" class="menu-item flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-50 rounded-lg transition-all">
+                        <i class="fas fa-question-circle w-5 text-gray-500"></i>
+                        <span class="text-sm">Panduan Petugas</span>
+                    </a>
+                </div>
+                
+                <div class="absolute bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200">
+                    <div class="flex items-center gap-2 text-xs text-gray-500">
+                        <i class="fas fa-shield-alt text-[#1e4a2f]"></i>
+                        <span>v1.0.0 • Terintegrasi</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-with-sidebar min-h-screen">
+            <div class="p-6 md:p-8">
+                <!-- Header -->
+                <div class="mb-8">
+                    <h1 class="text-2xl md:text-3xl font-bold text-gray-800">Profil Petugas</h1>
+                    <p class="text-gray-600 text-sm mt-1">Informasi akun dan data diri petugas</p>
+                </div>
+                
+                <!-- Profile Card -->
+                <div class="profile-card max-w-3xl">
+                    <div class="profile-header flex items-center gap-6">
+                        <div class="profile-avatar">
+                            <i class="fas fa-user-tie text-5xl text-[#1e4a2f]"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-bold" id="profileName">-</h2>
+                            <p class="text-white/80 text-sm mt-1 flex items-center gap-2">
+                                <i class="fas fa-shield-alt"></i>
+                                <span id="profileRole">-</span>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6">
+                        <!-- Mode View / Edit -->
+                        <div class="flex justify-end mb-4">
+                            <button id="editBtn" class="flex items-center gap-2 px-4 py-2 text-sm bg-[#1e4a2f] text-white rounded-lg hover:bg-[#0a2f1f] transition-all">
+                                <i class="fas fa-edit"></i>
+                                Edit Profil
+                            </button>
+                        </div>
+                        
+                        <!-- Form View Mode (default) -->
+                        <div id="viewMode">
+                            <div class="profile-field">
+                                <span class="profile-label">Nama Lengkap</span>
+                                <span class="profile-value" id="viewName">-</span>
+                            </div>
+                            <div class="profile-field">
+                                <span class="profile-label">Email</span>
+                                <span class="profile-value" id="viewEmail">-</span>
+                            </div>
+                            <div class="profile-field">
+                                <span class="profile-label">Role</span>
+                                <span class="profile-value" id="viewRole">-</span>
+                            </div>
+                            <div class="profile-field">
+                                <span class="profile-label">ID Petugas</span>
+                                <span class="profile-value" id="viewId">-</span>
+                            </div>
+                            <div class="profile-field">
+                                <span class="profile-label">Terdaftar</span>
+                                <span class="profile-value" id="viewCreated">-</span>
+                            </div>
+                            <div class="profile-field">
+                                <span class="profile-label">Terakhir Login</span>
+                                <span class="profile-value" id="viewLastLogin">-</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Form Edit Mode (hidden by default) -->
+                        <div id="editMode" class="hidden">
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm text-gray-600 mb-1">Nama Lengkap</label>
+                                    <input type="text" id="editName" class="form-input">
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-gray-600 mb-1">Email</label>
+                                    <input type="email" id="editEmail" class="form-input" disabled>
+                                    <p class="text-xs text-gray-500 mt-1">Email tidak dapat diubah</p>
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-gray-600 mb-1">Password Baru</label>
+                                    <input type="password" id="editPassword" class="form-input" placeholder="Kosongkan jika tidak ingin mengubah">
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-gray-600 mb-1">Konfirmasi Password</label>
+                                    <input type="password" id="editConfirmPassword" class="form-input" placeholder="Ketik ulang password baru">
+                                </div>
+                                <div class="flex gap-3 pt-4">
+                                    <button id="saveBtn" class="px-6 py-2 bg-[#1e4a2f] text-white rounded-lg hover:bg-[#0a2f1f] transition-all">
+                                        Simpan Perubahan
+                                    </button>
+                                    <button id="cancelBtn" class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-all">
+                                        Batal
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script>
+        class Profile {
+            constructor() {
+                this.auth = new Auth();
+                this.baseUrl = 'http://localhost:5002/api/petugas';
+                
+                const token = localStorage.getItem('petugas_token');
+                if (!token) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+                
+                this.init();
+            }
+
+            init() {
+                this.loadUserData();
+                this.setupEventListeners();
+            }
+
+            loadUserData() {
+                const userStr = localStorage.getItem('petugas_user');
+                if (userStr) {
+                    try {
+                        const user = JSON.parse(userStr);
+                        
+                        // Tampilkan di navbar
+                        document.getElementById('userName').textContent = user.name || 'Petugas';
+                        document.getElementById('userEmail').textContent = user.email || '';
+                        document.getElementById('userRole').textContent = user.role || 'petugas';
+                        
+                        // Tampilkan di profil
+                        document.getElementById('profileName').textContent = user.name || '-';
+                        document.getElementById('profileRole').textContent = user.role || '-';
+                        
+                        document.getElementById('viewName').textContent = user.name || '-';
+                        document.getElementById('viewEmail').textContent = user.email || '-';
+                        document.getElementById('viewRole').textContent = user.role || '-';
+                        document.getElementById('viewId').textContent = user.id || '-';
+                        document.getElementById('viewCreated').textContent = user.created_at ? new Date(user.created_at).toLocaleDateString('id-ID') : '-';
+                        document.getElementById('viewLastLogin').textContent = user.last_login ? new Date(user.last_login).toLocaleString('id-ID') : 'Belum pernah';
+                        
+                        // Isi form edit
+                        document.getElementById('editName').value = user.name || '';
+                        document.getElementById('editEmail').value = user.email || '';
+                        
+                    } catch (e) {
+                        console.error('Error parsing user:', e);
+                    }
+                }
+            }
+
+            toggleEditMode(show) {
+                if (show) {
+                    document.getElementById('viewMode').classList.add('hidden');
+                    document.getElementById('editMode').classList.remove('hidden');
+                    document.getElementById('editBtn').classList.add('hidden');
+                } else {
+                    document.getElementById('viewMode').classList.remove('hidden');
+                    document.getElementById('editMode').classList.add('hidden');
+                    document.getElementById('editBtn').classList.remove('hidden');
+                }
+            }
+
+            async saveProfile() {
+                const name = document.getElementById('editName').value.trim();
+                const password = document.getElementById('editPassword').value;
+                const confirmPassword = document.getElementById('editConfirmPassword').value;
+                
+                if (!name) {
+                    Swal.fire('Error', 'Nama tidak boleh kosong', 'error');
+                    return;
+                }
+                
+                if (password && password !== confirmPassword) {
+                    Swal.fire('Error', 'Password dan konfirmasi tidak cocok', 'error');
+                    return;
+                }
+                
+                try {
+                    const token = localStorage.getItem('petugas_token');
+                    const userStr = localStorage.getItem('petugas_user');
+                    const user = JSON.parse(userStr);
+                    
+                    const updateData = { name };
+                    if (password) {
+                        updateData.password = password;
+                    }
+                    
+                    Swal.fire({
+                        title: 'Menyimpan...',
+                        allowOutsideClick: false,
+                        didOpen: () => Swal.showLoading()
+                    });
+                    
+                    const response = await fetch(`${this.baseUrl}/profile/${user.id}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify(updateData)
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        // Update localStorage
+                        user.name = name;
+                        localStorage.setItem('petugas_user', JSON.stringify(user));
+                        
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Berhasil!',
+                            text: 'Profil berhasil diperbarui',
+                            timer: 1500
+                        });
+                        
+                        this.loadUserData();
+                        this.toggleEditMode(false);
+                    } else {
+                        throw new Error(data.message || 'Gagal memperbarui profil');
+                    }
+                } catch (error) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal!',
+                        text: error.message
+                    });
+                }
+            }
+
+            setupEventListeners() {
+                // Logout
+                document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+                    const result = await Swal.fire({
+                        title: 'Logout?',
+                        text: 'Apakah Anda yakin ingin logout?',
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: '#b91c1c',
+                        confirmButtonText: 'Logout'
+                    });
+                    if (result.isConfirmed) {
+                        localStorage.removeItem('petugas_token');
+                        localStorage.removeItem('petugas_user');
+                        window.location.href = 'login.html';
+                    }
+                });
+                
+                // Edit button
+                document.getElementById('editBtn')?.addEventListener('click', () => {
+                    this.toggleEditMode(true);
+                });
+                
+                // Cancel button
+                document.getElementById('cancelBtn')?.addEventListener('click', () => {
+                    this.toggleEditMode(false);
+                    // Reset form ke data awal
+                    const user = JSON.parse(localStorage.getItem('petugas_user') || '{}');
+                    document.getElementById('editName').value = user.name || '';
+                    document.getElementById('editPassword').value = '';
+                    document.getElementById('editConfirmPassword').value = '';
+                });
+                
+                // Save button
+                document.getElementById('saveBtn')?.addEventListener('click', () => {
+                    this.saveProfile();
+                });
+            }
+        }
+
+        const profile = new Profile();
+    </script>
+</body>
+</html>
